@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Chicago Night Flight</title>
+<meta name="claude:search" content="A 3D flying game over downtown Chicago at night, built from real map data. Fly freely between the towers like Superman, or defend the city from waves of alien saucers and a mothership. Works with keyboard and mouse, touch, or a VR headset.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;900&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--sky:#8fd0ee;--red:#ff3b4e;--ink:#f4f8ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0d1c;color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,5vw,60px);background:linear-gradient(0deg,#070a18f2,#070a1899 45%,transparent 75%);overflow:auto}
+#menu[hidden],#hud[hidden],[hidden]{display:none!important}
+h1{font:900 clamp(46px,9vw,112px)/.86 "Big Shoulders Display",Impact,sans-serif;margin:0 0 12px;text-wrap:balance}
+.stars{display:flex;gap:10px;margin-bottom:12px}.stars svg{width:26px;fill:var(--red)}
+#menu p{max-width:56ch;margin:0 0 18px;color:#cfdcf0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+button{font:900 21px/1 "Big Shoulders Display",Impact,sans-serif;min-height:52px;padding:0 24px;border:0;border-radius:4px;cursor:pointer;background:var(--sky);color:#08122a}
+button.go{background:var(--red);color:#fff}button.alt{background:#ffffff22;color:#fff}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+.keys{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;color:#b7c7de}.keys b{color:#fff}
+small{font-size:13px;color:#93a4bf;margin-top:12px}small a{color:inherit}
+#hud{position:fixed;inset:0;pointer-events:none;font:600 22px/1.1 "Big Shoulders Display",Impact,sans-serif;text-shadow:0 1px 6px #000}
+#tl{position:absolute;left:20px;top:16px}#tr{position:absolute;right:20px;top:16px;text-align:right}
+.bar{width:min(220px,36vw);height:9px;background:#ffffff2e;margin:5px 0 10px}.bar i{display:block;height:100%;background:var(--sky)}#tr .bar{margin-left:auto}#tr .bar i{background:#5ef08a}
+#toast{position:absolute;left:0;right:0;top:17%;text-align:center;padding:0 20px;font-size:clamp(28px,5vw,50px);font-weight:900;transition:opacity .4s}
+#toast span{display:block;font:400 17px/1.4 Barlow,sans-serif;margin-top:6px}
+#x{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid #ffffffc0;border-radius:50%}#x:after{content:"";position:absolute;inset:9px;background:#fff;border-radius:50%}
+#touch{position:fixed;right:16px;bottom:20px;display:none;gap:12px}#touch button{width:84px;height:84px;border-radius:50%;padding:0;opacity:.85;touch-action:none;user-select:none}
+@media(pointer:coarse){#touch.on{display:flex}}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+</head><body>
+<div id="hud" hidden><div id="tl"><div id="spd"></div><div id="shl"><div class="bar"><i id="hp"></i></div></div></div><div id="tr"><div id="sc"></div><div id="cityl"><div class="bar"><i id="ch"></i></div></div></div><div id="toast"></div><div id="x"></div></div>
+<div id="touch"><button id="tfly">Fly</button><button id="tfire" class="go">Fire</button></div>
+<div id="menu">
+<div class="stars" id="stars" aria-hidden="true"></div>
+<h1>Chicago Night Flight</h1>
+<p id="msg">Loading the city…</p>
+<div class="row"><button id="bvr" hidden>Enter VR</button><button id="binv" class="go" disabled>Defend Chicago</button><button id="bfly" class="alt" disabled>Just fly</button></div>
+<div class="keys"><span><b>In the headset:</b> left trigger flies where you point</span><span><b>Left grip</b> boost</span><span><b>Right trigger</b> fire</span><span><b>Right stick</b> turn</span><span><b>A</b> start or stop the invasion</span><span><b>B</b> comfort shading</span></div>
+<div class="keys"><span><b>On a PC: mouse</b> look</span><span><b>W A S D</b> fly</span><span><b>Space / C</b> up, down</span><span><b>Shift</b> boost</span><span><b>Click</b> fire</span><span><b>Esc</b> menu</span></div>
+<small>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Heights without map data are estimated.</small>
+</div>
+<script type="module" src="main.js"></script>
+</body></html>
