@@ -140,9 +140,11 @@ let locked=false;document.addEventListener('pointerlockchange',()=>{const l=docu
 for(const [id,f] of[['tfly',v=>tfly=v],['tfire',v=>firing=v]]){$(id).onpointerdown=()=>f(true);$(id).onpointerup=$(id).onpointercancel=$(id).onpointerleave=()=>f(false)}
 function menu(){$('menu').hidden=false;$('hud').hidden=true;$('touch').className='';firing=false;$('binv').textContent=S.mode==='war'?'Restart defense':'Defend Chicago';$('bfly').textContent=S.mode==='menu'?'Just fly':S.mode==='free'?'Keep flying':'Just fly';if(S.mode==='war'&&!S.over){$('bfly').textContent='Resume'}}
 function go(f){audio();const fresh=S.mode==='menu';if(fresh){rig.position.copy(HOME);look.yaw=HYAW;look.pitch=-.03;vel.set(0,0,0)}f?.();$('menu').hidden=true;$('hud').hidden=false;$('touch').className='on';if(matchMedia('(pointer:fine)').matches)lock()}
-$('binv').onclick=()=>go(startInvasion);$('bfly').onclick=()=>go(S.mode==='free'||(S.mode==='war'&&!S.over)?null:startFree);
-$('bvr').onclick=async()=>{audio();try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']});await ren.xr.setSession(s)}catch(e){$('msg').textContent='VR could not start: '+e.message}};
-ren.xr.addEventListener('sessionstart',()=>{cam.rotation.set(0,0,0);rig.rotation.y=look.yaw;if(S.mode==='menu'){rig.position.copy(HOME);startFree();toast('Left trigger to fly','Point where you want to go. Press A for the alien invasion',9)}$('menu').hidden=true;$('hud').hidden=true;if(city)city.mirror.visible=false});
+const HEADSET=/OculusBrowser|Quest/.test(navigator.userAgent);let vrOK=false,pick=null;
+const resume=()=>S.mode==='free'||(S.mode==='war'&&!S.over)?null:startFree;
+$('binv').onclick=()=>vrOK?enterVR(startInvasion):go(startInvasion);$('bfly').onclick=()=>vrOK?enterVR(resume()):go(resume());$('bflat').onclick=()=>go(resume());
+async function enterVR(f){pick=f;audio();$('msg').textContent='Starting VR. If the headset asks for permission, choose Allow.';try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']});await ren.xr.setSession(s)}catch(e){$('msg').textContent='VR could not start ('+e.name+': '+e.message+'). Close other VR apps, reload this page and try again.'}}
+ren.xr.addEventListener('sessionstart',()=>{cam.rotation.set(0,0,0);rig.rotation.y=look.yaw;if(S.mode==='menu')rig.position.copy(HOME);vel.set(0,0,0);if(pick){pick();toast('Hold the left trigger to fly',S.mode==='war'?'Point where you want to go. Right trigger shoots':'Point where you want to go. Press A for the alien invasion',9)}pick=null;$('menu').hidden=true;$('hud').hidden=true;if(city)city.mirror.visible=false});
 ren.xr.addEventListener('sessionend',()=>{look.yaw=rig.rotation.y;cam.position.set(0,0,0);slow=0;size();menu()});
 // ---------- frame
 const want=V(),fw=V(),camQ=new T.Quaternion(),np=V();
@@ -186,6 +188,9 @@ window.G={S,rig,cam,look,vel,foes,head,ren,scene,keys,frame,startInvasion,startF
 // ---------- load
 try{const r=await fetch('city.json');if(!r.ok)throw Error('city.json '+r.status);const data=await r.json();await document.fonts?.load?.('900 40px "Big Shoulders Display"').catch(()=>{});
  city=await buildCity(scene,data);mkRings();
- $('msg').textContent='The real downtown, after dark. Weave between the towers, or defend them when the saucers arrive.';$('binv').disabled=$('bfly').disabled=false;
- const vr=await navigator.xr?.isSessionSupported?.('immersive-vr').catch(()=>false);$('bvr').hidden=!vr;
+ $('msg').textContent='The real downtown, after dark. Weave between the towers, or defend them when the saucers arrive.';
+ vrOK=!!await navigator.xr?.isSessionSupported?.('immersive-vr').catch(()=>false);$('bflat').hidden=!vrOK;
+ if(vrOK)$('msg').textContent='Pick one to step into VR. Hold the left trigger to fly where you point, and pull the right trigger to shoot.';
+ else if(HEADSET)$('msg').textContent='This browser is not offering VR, so only the flat version will work. Open this page in the headset\'s own Browser app, not in a private window or inside another app, then reload.';
+ $('binv').disabled=$('bfly').disabled=false;
 }catch(e){console.error(e);$('msg').textContent='The city could not load: '+e.message}
