@@ -13,7 +13,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #menu[hidden],#hud[hidden],[hidden]{display:none!important}
 h1{font:900 clamp(46px,9vw,112px)/.86 "Big Shoulders Display",Impact,sans-serif;margin:0 0 12px;text-wrap:balance}
 .stars{display:flex;gap:10px;margin-bottom:12px}.stars svg{width:26px;fill:var(--red)}
-#menu p{max-width:56ch;margin:0 0 18px;color:#cfdcf0}
+#menu p{max-width:56ch;margin:0 0 18px;color:#cfdcf0}#menu #med{color:#ffd566;font-weight:600;margin:0 0 6px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
 button{font:900 21px/1 "Big Shoulders Display",Impact,sans-serif;min-height:52px;padding:0 24px;border:0;border-radius:4px;cursor:pointer;background:var(--sky);color:#08122a}
 #radar{position:absolute;inset:auto auto 18px 18px;width:min(210px,34vw);height:auto;opacity:.94}button.go{background:var(--red);color:#fff}button.alt{background:#ffffff22;color:#fff}
@@ -38,11 +38,12 @@ small{font-size:13px;color:#93a4bf;margin-top:12px}small a{color:inherit}
 <div id="menu">
 <div class="stars" id="stars" aria-hidden="true"></div>
 <h1>Chicago Night Flight</h1>
+<p id="med" hidden></p>
 <p id="msg">Loading the city…</p>
 <div class="row"><button id="binv" class="go" disabled>Start mission</button><button id="bcont" disabled hidden>Continue</button><button id="bfly" class="alt" disabled>Just fly</button><button id="bflat" class="alt" hidden>Play on a flat screen</button></div>
 <div class="keys"><span><b>In the headset:</b> left trigger flies where you point</span><span><b>Left grip</b> boost</span><span><b>Right trigger</b> fire</span><span><b>Right grip</b> hold to lock missiles, or grab a car and throw it</span><span><b>Right stick</b> turn</span><span><b>A</b> skip the comic or training</span><span><b>B</b> comfort shading</span><span><b>X</b> music</span></div>
 <div class="keys"><span><b>On a PC: mouse</b> look</span><span><b>W A S D</b> fly</span><span><b>Space / C</b> up, down</span><span><b>Shift</b> boost</span><span><b>Click</b> fire</span><span><b>Right click or E</b> hold to lock or grab</span><span><b>M</b> music</span><span><b>Esc</b> menu</span></div>
 <small>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Heights without map data are estimated. Earth images: NASA.</small>
 </div>
-<script type="module" src="main.js?v=8"></script>
+<script type="module" src="main.js?v=9"></script>
 </body></html>

@@ -1,6 +1,6 @@
 // The Kestrel: Division Nine's secret aircraft. One model seen from outside, one cockpit seen from the pilot's seat.
 import * as T from 'three';
-import {U,GLSL,SM} from './city.js?v=8';
+import {U,GLSL,SM} from './city.js?v=9';
 export class Hull{constructor(){this.p=[];this.k=[]}
  tri(a,b,c,k){this.p.push(...a,...b,...c);this.k.push(k,k,k)}
  quad(a,b,c,d,k){this.tri(a,b,c,k);this.tri(a,c,d,k)}

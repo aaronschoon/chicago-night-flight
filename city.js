@@ -1,6 +1,6 @@
 // Builds the static world: buildings, ground, water, roads, sky and hand-made landmarks.
 import * as T from 'three';
-import {U,LU,SM,GLSL,layers,shadows} from './light.js?v=8';
+import {U,LU,SM,GLSL,layers,shadows} from './light.js?v=9';
 export {U,GLSL,SM,LU};
 const mat=(o)=>new SM({uniforms:{t:U.t,hq:U.hq,...(o.uniforms||{})},transparent:o.blending===T.AdditiveBlending,blending:o.blending??T.NoBlending,depthTest:true,depthWrite:o.dw??false,side:o.side??T.DoubleSide,vertexShader:o.vs??`varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:'uniform float t;'+GLSL+o.fs});
 // ---------- buildings

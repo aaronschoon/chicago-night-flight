@@ -216,6 +216,18 @@ export const LINES={
 "Candy supper it is.",
 1.78
 ],
+"v1": [
+"One last thing, Captain. Every pilot still flying asked for the honor of bringing you home. Look to your left. Look to your right. They're all here for you.",
+8.11
+],
+"v2": [
+"And Chicago has put on a little show. Welcome home, Nightfall.",
+4.04
+],
+"m1": [
+"Stand up straight, Captain. You've earned these. Now go have that candy supper.",
+4.42
+],
 "e1": [
 "By dawn, the sky was clear. And all around the world, one by one, the lights came back on.",
 5.06

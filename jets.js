@@ -1,6 +1,6 @@
 // Friendly fighter jets. They hunt the aliens with homing missiles, and fly patrols when it is quiet.
 import * as T from 'three';
-import {U,GLSL,SM} from './city.js?v=8';
+import {U,GLSL,SM} from './city.js?v=9';
 function jetGeo(){const p=[],c=[],tri=(a,b,d,k)=>{p.push(...a,...b,...d);c.push(k,k,k)},quad=(a,b,d,e,k)=>{tri(a,b,d,k);tri(a,d,e,k)};
  // fuselage from cross-sections: z, half width, half height, centre y
  const S=[[-9.5,.05,.05,0],[-7,.55,.45,.05],[-4.5,.95,.75,.15],[-1,1.5,.8,.1],[4,1.6,.7,.05],[7,1.35,.55,.05]],ring=([z,w,h,y])=>[[-w,y,z],[-w*.55,y+h,z],[w*.55,y+h,z],[w,y,z],[w*.6,y-h,z],[-w*.6,y-h,z]];
@@ -16,7 +16,15 @@ export function buildJets(scene,city,H){
  const mm=new T.InstancedMesh(new T.CylinderGeometry(.16,.16,2.6,6).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xe8eef6}),24);mm.frustumCulled=false;mm.count=0;scene.add(mm);
  const a=new T.Vector3(),b=new T.Vector3(),f=new T.Vector3(),up=new T.Vector3(0,1,0),M=new T.Matrix4(),q=new T.Quaternion(),Z=new T.Vector3(0,0,-1),R=(x,y)=>x+Math.random()*(y-x);
  function call(n){while(jets.length<n){const i=jets.length,m=new T.Mesh(geo,mat);m.scale.setScalar(1.15);scene.add(m);const s=Math.floor(i/2);jets.push({m,p:new T.Vector3(4200+i*45,420+s*60,-900+i*60+s*400),v:new T.Vector3(-190,0,20),wp:new T.Vector3(),next:0,cool:R(1,3),bank:0,trail:0})}while(jets.length>n)scene.remove(jets.pop().m)}
- function update(dt,foes,war){if(!jets.length)return;const T0=U.t.value;
+ // the flight home: six jets slide into a V around you, trail coloured smoke, then break away
+ const SL=[[-30,-5,-78],[30,-5,-78],[-56,1,-62],[56,1,-62],[-82,8,-44],[82,8,-44]],SC=[[1.1,.10,.07],[1.1,.10,.07],[.62,.64,.68],[.62,.64,.68],[.10,.26,1.3],[.10,.26,1.3]];let E=null;
+ function escort(yaw){if(yaw==null){E=null;return}call(6);miss.length=0;mm.count=0;E={yaw,t:0,out:0};for(const j of jets){j.tg=null;j.near=false}}
+ function parade(dt){E.t+=dt;if(E.brk)E.out+=dt;const cy=Math.cos(E.yaw),sy=Math.sin(E.yaw);
+  jets.forEach((j,i)=>{const s=SL[i],sd=Math.sign(s[0]),k=Math.min(1,Math.max(0,(E.t-1-(i>>1)*.8)/4.5)),e=1-(1-k)**3,o=Math.max(0,E.out-(2-(i>>1))*.35),w=E.t*.9+i*1.7,x=s[0]+Math.sin(w)*1.2+sd*((1-e)*40+o*o*26),y=s[1]+Math.sin(w*1.3)*.9+(1-e)*14+o*o*20,z=s[2]+Math.sin(w*.7)*1.5+(1-e)*420-o*70;
+   b.copy(j.p);j.p.set(H.head.x+x*cy+z*sy,H.head.y+y,H.head.z-x*sy+z*cy);j.v.subVectors(j.p,b).divideScalar(Math.max(dt,.001));j.m.position.copy(j.p);j.m.rotation.set(Math.min(.7,o*.5),E.yaw-sd*Math.min(.5,o*.3),-sd*Math.min(1.2,o*.9)+Math.sin(w)*.05,'YXZ');
+   if(k>.05&&(j.trail-=dt)<0){j.trail=.022;H.puff(a.set(0,.2,13).applyQuaternion(j.m.quaternion).add(j.p),8,3,SC[i])}if(k>.3&&!j.near){j.near=true;H.sfx.jet(60,j.p)}if(o>0&&j.near===true){j.near=2;H.sfx.jet(60,j.p)}});
+  if(E.out>4.5){for(const j of jets){j.next=0;j.near=true;j.v.set(-sy*165,10,-cy*165)}E=null}}
+ function update(dt,foes,war){if(!jets.length)return;if(E){parade(dt);return}const T0=U.t.value;
   jets.forEach((j,i)=>{f.copy(j.v).normalize();let tgt=j.tg&&foes.includes(j.tg)?j.tg:null;
    if(war&&!tgt&&foes.length){let bd=1e9;for(const e of foes){if(e.type==='mother')continue;const d=e.p.distanceTo(j.p)*(e.type==='beast'?2.2:e.type==='bomber'?.55:1)*(jets.some(o=>o!==j&&o.tg===e)?2.5:1);if(d<bd){bd=d;tgt=e}}j.tg=tgt}
    if(tgt&&T0>j.next){b.copy(tgt.p);if(j.p.distanceTo(tgt.p)<190){j.next=T0+R(2.5,4);j.wp.copy(j.p).addScaledVector(f,900);j.wp.y=R(300,620);j.wp.x+=R(-500,500);j.wp.z+=R(-500,500)}}
@@ -34,5 +42,5 @@ export function buildJets(scene,city,H){
    if((s.s-=dt)<0){s.s=.03;H.puff(s.p,1.5,1.2,[.40,.32,.26])}
    if(hit){H.damage(s.tg,2)}if(hit||wall||s.life<0){H.pop(s.p);miss.splice(i,1);continue}q.setFromUnitVectors(Z,b.copy(s.v).normalize());M.compose(s.p,q,f.set(1,1,1));mm.setMatrixAt(mm.count++,M)}
   mm.instanceMatrix.needsUpdate=true}
- return{call,update,jets,miss};
+ return{call,update,jets,miss,escort,brk(){if(E)E.brk=true}};
 }
