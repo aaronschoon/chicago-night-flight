@@ -13,7 +13,7 @@ const mat=(o)=>new T.ShaderMaterial({uniforms:{t:U.t,...(o.uniforms||{})},transp
 // ---------- buildings
 const cityMat=(mirror)=>mat({dt:true,dw:true,side:mirror?T.BackSide:T.FrontSide,uniforms:{m:{value:mirror?1:0}},
 vs:`attribute vec4 info;uniform float m;varying vec3 w;varying vec3 n;varying vec4 i;varying float y;
-void main(){vec3 p=position;y=p.y;if(m>.5)p.y=-p.y;w=(modelMatrix*vec4(p,1.)).xyz;n=normal;i=info;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+void main(){vec3 p=position;y=p.y;if(m>.5)p.y=-10.-p.y;w=(modelMatrix*vec4(p,1.)).xyz;n=normal;i=info;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
 fs:`varying vec3 w;varying vec3 n;varying vec4 i;varying float y;uniform float m;
 void main(){
  float st=floor(i.y+.5),sd=i.z,top=i.w,r1=h1(sd*1.37),r2=h1(sd*2.71+4.);vec3 c;
@@ -34,10 +34,22 @@ void main(){
  vec2 g4=g/2.;float m4=1.-smoothstep(.35,1.3,max(fw.x,fw.y)/2.);
  float mid=av*mix(.6,.16+1.5*pow(h2(floor(g4)+sd),2.),m4);
  vec3 v=normalize(cameraPosition-w);float fr=pow(1.-abs(dot(v,n)),3.);
+ {float cd=distance(cameraPosition,w),nz=1.-smoothstep(25.,110.,cd);if(nz>0.){vec2 b=vec2(i.x/.62,y/.24);b.x+=.5*mod(floor(b.y),2.);vec2 bf=fract(b);float mort=step(.06,bf.x)*step(.12,bf.y);float br=.78+.44*h2(floor(b)+sd);
+   float stone=.85+.3*vn(vec2(i.x,y)*1.7)-.25*step(.965,max(fract(i.x/1.9),fract(y/1.3)));base*=mix(1.,st<.5||r2<.35?br*mix(.55,1.,mort):stone,nz);
+   float fr2=step(max(abs(f.x-.5)/(.5-lo.x),abs(f.y-.5)/(.5-lo.y)),1.12)*(1.-a.x*a.y);base+=vec3(.05,.05,.055)*fr2*nz;float mu=step(.03,abs(f.x-.5))*step(.025,abs(f.y-.62));win*=mix(1.,mu*(.72+.5*vn(vec2(i.x*2.2,y*1.6)+id*3.)),nz);}}
  c=base*lit+vec3(.10,.13,.22)*fr*(st>.5&&st<4.5?.8:.2);
  c+=a.x*a.y*near*vec3(.012,.02,.04);
  c+=warm*mix(mid,win,near)*(y<2.?.4:1.);
- c+=vec3(1.,.55,.22)*(.30*exp(-y/9.)+.06*exp(-y/60.));
+ if(y<4.9&&top>7.&&m<.5){float sw=5.+3.*r2;vec2 q=vec2(i.x/sw,y);float si=floor(q.x),sx=fract(q.x)*sw,sh=h2(vec2(si,sd)),nr=1.-smoothstep(120.,420.,distance(cameraPosition,w));
+  float open=step(.30,sh)*step(.5,sw-sx)*step(.4,sx);vec3 tint=mix(vec3(1.,.80,.52),mix(vec3(1.,.93,.82),vec3(.75,.92,1.),step(.7,h1(sh*31.))),step(.45,h1(sh*17.)));
+  float shelf=.62+.38*vn(vec2(sx*2.6+si*9.,y*2.2));float gl=step(.55,y)*step(y,3.05);float mull=step(.07,abs(fract(sx/1.7)-.5)*1.7);
+  vec3 g=vec3(.05,.045,.045)*lit;g=mix(g,tint*shelf*.95,gl*open*mull);
+  float ds=step(abs(sx-sw*.5),.55)*step(y,2.5);g=mix(g,tint*.55+vec3(.05),ds*open*step(.08,abs(abs(sx-sw*.5)-.5)));
+  vec3 aw=.5+.5*cos(6.28*(sh*3.+vec3(0.,.33,.67)));aw=mix(vec3(dot(aw,vec3(.33))),aw,.75)*.42;float st2=step(.5,fract(sx*1.2));
+  float ab=step(3.05,y)*step(y,3.75)*open;g=mix(g,mix(aw,vec3(.62,.58,.5),st2*step(.5,h1(sh*7.))),ab);
+  float sg=step(3.9,y)*step(y,4.55)*step(.55,h1(sh*53.))*open*step(sw*.18,sx)*step(sx,sw*.82);float lt=step(.35,vn(vec2(sx*7.+si*31.,floor(y*3.)*3.)));g+=(aw*2.2+.25)*sg*lt;
+  c=mix(c,g,nr*step(y,4.75));}
+ c+=vec3(1.,.60,.30)*(mix(.07,.27,smoothstep(40.,260.,distance(cameraPosition,w)))*exp(-y/9.)*(.6+.4*vn(vec2(i.x*.12,2.)))+.06*exp(-y/60.));
  if(st>2.5&&st<3.5){float q=exp(-(top-y)/22.)+.35*exp(-y/40.);c+=vec3(1.,.74,.40)*q*(.40+.25*vn(vec2(i.x*.35,y*.05)));}
  if(top>150.&&r1>.45&&st<3.5){float q=smoothstep(top-7.,top-5.,y);vec3 k=r2<.3?vec3(.25,.5,1.):r2<.6?vec3(.95,.97,1.):r2<.8?vec3(1.,.2,.22):vec3(.3,.9,1.);c+=k*q*.75;}
  gl_FragColor=vec4(fog(c,w,cameraPosition),1.);}`});
@@ -86,7 +98,7 @@ export async function buildCity(scene,data){
   const s=g.boundingSphere,mm=new T.Mesh(g,MM);if(s.center.x>-1700&&Math.abs(s.center.z)<2600){mm.renderOrder=2;mm.frustumCulled=false;mir.add(mm)}}
  scene.add(mir);
  // ---------- ground layers: painted in order after the buildings, tested against depth but never writing it
- const flat=(d,m,o)=>{const p=new Float32Array(d.v.length/2*3);for(let i=0;i<d.v.length/2;i++){p[i*3]=d.v[i*2]/10;p[i*3+2]=d.v[i*2+1]/10}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setIndex(d.i);const q=new T.Mesh(g,m);q.renderOrder=o;q.frustumCulled=false;scene.add(q);return q};
+ const flat=(d,m,o,h=0)=>{const p=new Float32Array(d.v.length/2*3);for(let i=0;i<d.v.length/2;i++){p[i*3]=d.v[i*2]/10;p[i*3+1]=h;p[i*3+2]=d.v[i*2+1]/10}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setIndex(d.i);const q=new T.Mesh(g,m);q.renderOrder=o;q.frustumCulled=false;scene.add(q);return q};
  flat(data.land,mat({fs:`varying vec3 w;
  float ln(float x,float s,float wd){float d=abs(fract(x/s+.5)-.5)*s,fw=fwidth(x)+.01;return clamp((wd+fw-d)/(2.*fw),0.,1.)*min(1.,wd*2./fw+.02);}
  void main(){vec2 p=w.xz;float n=vn(p*.03),n2=vn(p*.004);vec3 c=vec3(.030,.030,.042)+vec3(.05,.03,.015)*n;
@@ -97,14 +109,15 @@ export async function buildCity(scene,data){
    c+=k*(vec3(1.,.60,.26)*(s*.7*lamp+a*1.3)*(.55+.7*n2)+vec3(1.,.75,.45)*lots*.45+vec3(.10,.055,.025)*n2);}
   else c+=vec3(.05,.03,.015);
   gl_FragColor=vec4(fog(c,w,cameraPosition),1.);}`}),3);
- flat(data.water,mat({blending:T.CustomBlending,fs:`varying vec3 w;void main(){vec3 d=cameraPosition-w;float l=length(d);vec3 v=d/l;
+ const wm=(mat({blending:T.CustomBlending,fs:`varying vec3 w;void main(){vec3 d=cameraPosition-w;float l=length(d);vec3 v=d/l;
   float at=1./(1.+l*.0025);vec2 q=w.xz;float a=vn(q*.11+t*.5)+.6*vn(q*.27-t*.7)-.8,b=vn(q*.11-t*.4+40.)+.6*vn(q*.27+t*.6+9.)-.8;
   vec3 n=normalize(vec3(a*.22*at,1.,b*.22*at));float fr=.04+.96*pow(1.-max(0.,dot(v,n)),4.);
   vec3 r=reflect(-v,n);r.y=abs(r.y);vec3 c=mix(vec3(.008,.018,.04),haze(r)*1.05,fr);
   float mo=pow(max(0.,dot(r,normalize(vec3(.75,.35,.3)))),260.);c+=vec3(.9,.92,1.)*mo*1.6;
   c+=vec3(.05,.06,.09)*smoothstep(.45,.9,a)*at;
   float al=mix(.90,.34,smoothstep(.02,.65,fr))+.22*a*at;al=mix(al,1.,smoothstep(3500.,8000.,l));
-  gl_FragColor=vec4(fog(c,w,cameraPosition),clamp(al,.25,1.));}`}),4);
+  gl_FragColor=vec4(fog(c,w,cameraPosition),clamp(al,.25,1.));}`}));flat(data.water,wm,2.5,-5);flat(data.pool,wm,4);
+ extras(scene,data);
  flat(data.park,mat({fs:`varying vec3 w;void main(){vec2 p=w.xz;float n=vn(p*.09)*.6+vn(p*.4)*.4;vec3 c=mix(vec3(.018,.04,.028),vec3(.04,.075,.04),n);
   vec2 g=p/34.,i=floor(g);vec2 o=vec2(h2(i),h2(i+7.))*.6+.2;float d=length(fract(g)-o)*34.;c+=vec3(1.,.78,.46)*(.30*exp(-d*d/60.)+.8*exp(-d*d/1.5))*step(.4,h2(i+3.));
   gl_FragColor=vec4(fog(c,w,cameraPosition),1.);}`}),5);
@@ -117,11 +130,11 @@ export async function buildCity(scene,data){
    float cl=floor(i.z+.01),ow=step(.25,fract(i.z)),fu=fwidth(i.x),fv=fwidth(i.y);
    float lamp=.5+.5*cos(i.x*.18);lamp=mix(lamp*lamp,.4,smoothstep(8.,25.,fu));
    vec3 c=vec3(.055,.045,.045)+vec3(1.,.58,.25)*(cl<.5?.30:cl<1.5?.27:.17)*(.3+lamp);
-   float line=(1.-smoothstep(0.,.05+fv,abs(i.y)))*(1.-ow);c+=vec3(.5,.4,.12)*line*.35*(1.-smoothstep(1.,6.,fu));
+   float nrm=1.-smoothstep(1.,5.,fu);float line=(1.-smoothstep(0.,.02+fv,abs(i.y)))*(1.-ow);c+=vec3(.5)*step(abs(abs(i.y)-.5),.012+fv*.5)*step(.6,fract(i.x/9.))*nrm*.5*step(cl,1.5);c+=vec3(.04)*vn(w.xz*3.)*nrm;c+=vec3(.5,.4,.12)*line*.35*(1.-smoothstep(1.,6.,fu));
    float sd=ow>.5?1.:(i.y>0.?1.:-1.),sp=cl<.5?24.:cl<1.5?12.:8.,gap=cl<.5?26.:cl<1.5?38.:90.;
    float ln=floor(abs(i.y)*(cl<1.5?2.:1.)),lc=(fract(abs(i.y)*(cl<1.5?2.:1.))-.5);
    float x=(i.x-sd*t*sp*(.85+.2*ln)+i.w*13.+ln*17.)/gap,ci=floor(x);float on=step(h2(vec2(ci,i.w+ln*5.+sd)),cl<.5?.75:.5);
-   float d=abs(fract(x)-.5)*gap;float car=exp(-d*d/(2.+fu*fu*2.))*exp(-lc*lc*(fv>.5?2.:22.))*on;
+   float nr=1.-smoothstep(170.,250.,distance(cameraPosition,w));if(cl>.5)on*=1.-nr;float d=abs(fract(x)-.5)*gap;float car=exp(-d*d/(2.+fu*fu*2.))*exp(-lc*lc*(fv>.5?2.:22.))*on;
    vec3 k=(ow>.5?step(.5,h1(i.w)):step(0.,sd))>.5?vec3(1.,.95,.82):vec3(1.,.13,.08);
    c+=k*car*1.15*min(1.,3./(1.+fu*.35));
    gl_FragColor=vec4(fog(c,w,cameraPosition),1.);}`}));m.renderOrder=6;m.frustumCulled=false;scene.add(m)}
@@ -140,10 +153,33 @@ export async function buildCity(scene,data){
  const G=40,cells=new Map();solids.forEach(s=>{for(let x=Math.floor((s.x0-3)/G);x<=Math.floor((s.x1+3)/G);x++)for(let z=Math.floor((s.z0-3)/G);z<=Math.floor((s.z1+3)/G);z++){const k=x*4096+z;(cells.get(k)||cells.set(k,[]).get(k)).push(s)}});
  const at=(x,z)=>cells.get(Math.floor(x/G)*4096+Math.floor(z/G))||[];
  const inside=(r,x,z)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
- const solidAt=(x,y,z,m=0)=>{if(y<m)return true;for(const s of at(x,z))if(y<s.y1+m&&y>s.y0-m&&x>s.x0-m&&x<s.x1+m&&z>s.z0-m&&z<s.z1+m){if(inside(s.r[0],x,z)&&!s.r.slice(1).some(h=>inside(h,x,z)))return true;
+ const wg=new Map();{const v=data.water.v,ix=data.water.i;for(let k=0;k<ix.length;k+=3){const p=[0,1,2].map(j=>[v[ix[k+j]*2]/10,v[ix[k+j]*2+1]/10]),X=p.map(q=>q[0]),Zz=p.map(q=>q[1]);
+  const a=Math.max(-90,Math.floor(Math.min(...X)/G)),b=Math.min(90,Math.floor(Math.max(...X)/G)),c=Math.max(-120,Math.floor(Math.min(...Zz)/G)),d=Math.min(110,Math.floor(Math.max(...Zz)/G));for(let x=a;x<=b;x++)for(let z=c;z<=d;z++){const q=x*4096+z;(wg.get(q)||wg.set(q,[]).get(q)).push(p)}}}
+ const inWater=(x,z)=>(wg.get(Math.floor(x/G)*4096+Math.floor(z/G))||[]).some(p=>inside(p,x,z));
+ const solidAt=(x,y,z,m=0)=>{if(y<m&&(y<m-5||!inWater(x,z)))return true;for(const s of at(x,z))if(y<s.y1+m&&y>s.y0-m&&x>s.x0-m&&x<s.x1+m&&z>s.z0-m&&z<s.z1+m){if(inside(s.r[0],x,z)&&!s.r.slice(1).some(h=>inside(h,x,z)))return true;
    if(m)for(const [dx,dz] of[[m,0],[-m,0],[0,m],[0,-m]])if(inside(s.r[0],x+dx,z+dz)&&!s.r.slice(1).some(h=>inside(h,x+dx,z+dz)))return true}return false};
  const topAt=(x,z)=>{let h=0;for(const s of at(x,z))if(s.y1>h&&x>s.x0-3&&x<s.x1+3&&z>s.z0-3&&z<s.z1+3)h=s.y1;return h};
- return{solidAt,topAt,anim,mirror:mir,count:data.b.length};
+ return{solidAt,topAt,inWater,anim,mirror:mir,count:data.b.length};
+}
+// sidewalks, crosswalks, river walls and bridges
+function extras(scene,data){
+ const ribbon=(list,extra,order,m,uv)=>{const p=[],a=[],ix=[];for(const [w,P] of list){let u=0;for(let i=0;i<P.length;i++){const A=P[Math.max(0,i-1)],B=P[Math.min(P.length-1,i+1)],c=P[i],dx=B[0]-A[0],dz=B[1]-A[1],l=Math.hypot(dx,dz)||1,h=(w+extra)/2,nx=-dz/l*h,nz=dx/l*h,b=p.length/3;if(i)u+=Math.hypot(c[0]-P[i-1][0],c[1]-P[i-1][1]);
+   p.push(c[0]+nx,0,c[1]+nz,c[0]-nx,0,c[1]-nz);a.push(u,h,w/2,0,u,-h,w/2,0);if(i)ix.push(b-2,b-1,b,b-1,b+1,b)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('info',new T.Float32BufferAttribute(a,4));g.setIndex(ix);const q=new T.Mesh(g,m);q.renderOrder=order;q.frustumCulled=false;scene.add(q)};
+ const pts=(r,o)=>{const P=[];for(let i=o;i<r.length;i+=2)P.push([r[i]/10,r[i+1]/10]);return P};
+ const vs=`attribute vec4 info;varying vec4 i;varying vec3 w;void main(){i=info;w=position;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
+ ribbon(data.roads.filter(r=>r[0]>0&&r[1]>7).map(r=>[r[1],pts(r,3)]),9.5,5.5,mat({vs,fs:`varying vec4 i;varying vec3 w;void main(){float fu=fwidth(i.x)+fwidth(i.y),n=1.-smoothstep(.3,1.6,fu);vec2 g=abs(fract(w.xz/1.5)-.5);float jt=step(.485,max(g.x,g.y))*n;
+  float lamp=.5+.5*cos(i.x*.224);vec3 c=vec3(.115,.105,.10)*(.8+.4*vn(w.xz*.7))*(1.-.3*jt)+vec3(1.,.62,.30)*.16*(.3+lamp*lamp);float e=abs(i.y)-i.z;c=mix(c,vec3(.22,.2,.18),step(e,.35)*n);gl_FragColor=vec4(fog(c,w,cameraPosition),1.);}`}));
+ const cw=[];data.roads.forEach((r,k)=>{if(!r[0]||r[1]<=7||!data.cross[k].length)return;const P=pts(r,3);let u=0,j=0;const X=data.cross[k].flatMap(s=>[s/10-11,s/10+11]);for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(const s of X)if(s>=u+1.6&&s<u+l-1.6){const f=q=>[a[0]+(b[0]-a[0])*q/l,a[1]+(b[1]-a[1])*q/l];cw.push([r[1],[f(s-u-1.6),f(s-u+1.6)]])}u+=l}});
+ ribbon(cw,0,6.5,mat({vs,fs:`varying vec4 i;varying vec3 w;void main(){float d=distance(cameraPosition,w);if(d>420.||fract(i.y/1.2)>.5)discard;vec3 c=vec3(.42,.38,.33)*(.75+.35*vn(w.xz*4.));gl_FragColor=vec4(mix(c,vec3(.09,.06,.05),smoothstep(150.,420.,d)),1.);}`}));
+ // vertical faces: river walls and bridge sides
+ const p=[],k=[],ix=[],quad=(a,b,y0,y1,t,u)=>{const n=p.length/3;p.push(a[0],y0,a[1],b[0],y0,b[1],b[0],y1,b[1],a[0],y1,a[1]);const l=Math.hypot(b[0]-a[0],b[1]-a[1]);k.push(u,t,u+l,t,u+l,t,u,t);ix.push(n,n+1,n+2,n,n+2,n+3);return u+l};
+ for(const r of data.walls){const P=pts(r,0);let u=0;for(let i=1;i<P.length;i++)u=quad(P[i-1],P[i],-5.2,0,0,u)}
+ for(const r of data.bridges){const P=pts(r,1);for(const s of[-1,1]){let u=0,q=null;P.forEach((c,i)=>{const A=P[Math.max(0,i-1)],B=P[Math.min(P.length-1,i+1)],l=Math.hypot(B[0]-A[0],B[1]-A[1])||1,h=s*(r[0]/2+4.6),e=[c[0]-(B[1]-A[1])/l*h,c[1]+(B[0]-A[0])/l*h];if(q)u=quad(q,e,-1.9,1.15,1,u);q=e})}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('k',new T.Float32BufferAttribute(k,2));g.setIndex(ix);
+ scene.add(new T.Mesh(g,mat({dt:true,dw:true,vs:`attribute vec2 k;varying vec2 q;varying vec3 w;void main(){q=k;w=position;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fs:`varying vec2 q;varying vec3 w;void main(){vec3 c;if(q.y<.5){float r=floor(w.y/.9);float j=step(.04,fract(w.y/.9))*step(.02,fract(q.x/2.4+mod(r,2.)*.5));c=vec3(.13,.115,.10)*(.7+.5*h2(vec2(floor(q.x/2.4+mod(r,2.)*.5),r)))*(.6+.4*j);c+=vec3(1.,.6,.3)*.22*smoothstep(-3.,0.,w.y)*(.4+.6*pow(.5+.5*cos(q.x*.4),4.));}
+  else{if(w.y>.15&&fract(q.x/.5)>.22&&w.y<1.02)discard;c=vec3(.26,.075,.05)*(.75+.3*step(.12,fract(q.x/3.)));c+=vec3(1.,.55,.25)*.12;if(w.y<-1.6)c+=vec3(.35,.5,1.)*.55;}
+  gl_FragColor=vec4(fog(c,w,cameraPosition),1.);}`})));
 }
 function landmarks(scene){
  const an=[];
