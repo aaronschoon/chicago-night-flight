@@ -1,8 +1,8 @@
 // The invaders: black organic ships, and the pale things they set down in the streets.
 import * as T from 'three';
-import {U,GLSL,SM} from './city.js?v=7';
+import {U,GLSL,SM} from './city.js?v=8';
 const rng=s=>()=>{s=s*16807%2147483647;return s/2147483647},V=(x,y,z)=>new T.Vector3(x,y,z);
-class Shape{
+export class Shape{
  constructor(){this.p=[];this.k=[];this.a=[];this.b=[];this.x=[]}
  // tapered, lumpy tube through some points. k: 0 hide, 1 glowing. rig: [pivotY,pivotZ,pivot2Y,pivot2Z],[phase,segment]
  limb(pts,rad,{n=7,seg=10,k=0,rig=[0,0,0,0],ph=[0,0],lump=.12,flat=1,seed=1}={}){const c=new T.CatmullRomCurve3(pts.map(p=>V(...p))),base=this.p.length/3,t=V(),u=V(),v=V(),q=V();
@@ -47,7 +47,9 @@ export const SHIPS={
  // half-seen thing that blinks away when you line it up
  wraith(){const s=new Shape(),r=rng(83);s.limb([[0,.5,.1],[0,.42,.05],[0,.15,0],[0,-.05,0]],[.05,.36,.46,.2],{seg:12,n:12,lump:.14});for(let i=0;i<12;i++){const a=i/12*6.283,c=Math.cos(a),d=Math.sin(a),l=1.1+r()*1.1;s.limb([[c*.3,.05,d*.3],[c*.5,-.4,d*.5],[c*.32,-.9*l,d*.32-.2],[c*.5,-1.4*l,d*.4-.5]],[.075,.05,.028,.003],{seg:13,n:5,lump:.25,seed:i})}
   for(const q of[-1,1]){s.ball(q*.17,.24,.36,.09,.05,.05);s.limb([[q*.3,.35,.1],[q*.75,.7,-.1],[q*1.1,.55,-.5]],[.09,.05,.003],{seg:9,n:6})}return s.geo()}};
-export const HUE={scout:[1,.16,.05],bomber:[1,.35,.04],core:[1,.12,.05],mother:[1,.12,.05],drop:[.15,.9,1],manta:[.25,1,.22],lancer:[.75,.2,1],sentry:[1,.62,.08],wraith:[.2,.75,1]};
+// a practice target from Division Nine
+export function droneMesh(U){const g=new T.Group(),m=(ge,c)=>{const q=new T.Mesh(ge,new SM({uniforms:{c:{value:new T.Vector3(...c)},hit:{value:0}},vertexShader:'varying vec3 w,n;void main(){w=(modelMatrix*vec4(position,1.)).xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:'varying vec3 w,n;uniform vec3 c;uniform float hit;'+GLSL+'void main(){vec3 v=normalize(cameraPosition-w),N=normalize(n);gl_FragColor=vec4(outc(c.r>1.4?c:lit(c,N,v,w,.35,.08,1.,shad(w,N))+c*.12+hit*vec3(2.),w),1.);}'}));g.add(q);return q};m(new T.SphereGeometry(.55,24,16),[.75,.20,.02]);m(new T.TorusGeometry(.9,.10,10,36).rotateX(Math.PI/2),[.7,.7,.72]);m(new T.TorusGeometry(.58,.05,8,30),[.02,.02,.02]);for(let i=0;i<4;i++){const a=i*1.571+.785,x=Math.cos(a)*.9,z=Math.sin(a)*.9;m(new T.CylinderGeometry(.24,.24,.09,16).translate(x,.05,z),[.03,.03,.035]);m(new T.SphereGeometry(.05,8,6).translate(x*1.25,0,z*1.25),[2.5,.3,.1])}m(new T.CircleGeometry(.24,20).translate(0,0,.56),[2,1.6,1]);return g}
+export const HUE={scout:[1,.16,.05],bomber:[1,.35,.04],core:[1,.12,.05],mother:[1,.12,.05],drop:[.15,.9,1],manta:[.25,1,.22],lancer:[.75,.2,1],sentry:[1,.62,.08],wraith:[.2,.75,1],tower:[.9,.2,1.3],drone:[1,.5,.05]};
 export const shipMat=(big,type='scout')=>new SM({uniforms:{t:U.t,hit:{value:0},big:{value:big?1:0},gc:{value:new T.Vector3(...HUE[type])},cl:{value:0},pw:{value:1}},side:T.DoubleSide,vertexShader:`attribute float k;uniform float t,big;varying float K;varying vec3 p,w,n;void main(){K=k;p=position;vec3 q=p;float e=smoothstep(.45,1.6,length(p));if(k<.5)q+=vec3(sin(t*1.7+p.z*4.),cos(t*1.3+p.x*5.),sin(t*1.1+p.y*4.))*.06*e*(1.-.7*big);w=(modelMatrix*vec4(q,1.)).xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
  fragmentShader:'uniform float t,hit,big,cl,pw;uniform vec3 gc;varying float K;varying vec3 p,w,n;'+GLSL+SKIN+`void main(){vec3 v=normalize(cameraPosition-w),N=normalize(n);if(dot(N,v)<0.)N=-N;float nv=dot(N,v);
   if(cl>.01&&h2(gl_FragCoord.xy)+.5*pow(1.-nv,2.)<cl*.97)discard;

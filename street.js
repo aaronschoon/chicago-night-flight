@@ -1,7 +1,7 @@
 // Street life: people, cars that obey signals, cafes, vendors, trees, and boats on the river.
 // Everything is instanced and only the few blocks around the player are filled in.
 import * as T from 'three';
-import {U,GLSL,SM} from './city.js?v=7';
+import {U,GLSL,SM} from './city.js?v=8';
 const rng=s=>()=>{s=s*16807%2147483647;return s/2147483647};
 const C=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};
 // merge simple shapes into one mesh. kind: 0 plain, 1 takes the instance colour, 2 glows, 3/4 legs, 5/6 arms, 7 trousers colour, 8 brake light

@@ -57,5 +57,6 @@ export class Score{
   if(this.next<now-.2)this.next=now+.05;
   const q=60/TR[this.track].bpm/4;while(this.next<now+ahead){this.play(this.track,this.step++,this.next,q);this.next+=q}}
  stopLoop(t){if(!this.loop)return;const{s,g}=this.loop;g.gain.setTargetAtTime(0,t,.09);s.stop(t+.6);this.loop=null;this.next=t}
- toggle(){this.on=!this.on;this.vol.gain.setTargetAtTime(this.on?1:0,this.ac.currentTime,.1);return this.on}
+ duck(v){this.dk=v;if(this.on)this.vol.gain.setTargetAtTime(v,this.ac.currentTime,.15)}
+ toggle(){this.on=!this.on;this.vol.gain.setTargetAtTime(this.on?this.dk??1:0,this.ac.currentTime,.1);return this.on}
 }
