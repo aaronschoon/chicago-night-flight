@@ -1,6 +1,6 @@
 // The Kestrel: Division Nine's secret aircraft. One model seen from outside, one cockpit seen from the pilot's seat.
 import * as T from 'three';
-import {U,GLSL,SM} from './city.js?v=9';
+import {U,GLSL,SM} from './city.js?v=10';
 export class Hull{constructor(){this.p=[];this.k=[]}
  tri(a,b,c,k){this.p.push(...a,...b,...c);this.k.push(k,k,k)}
  quad(a,b,c,d,k){this.tri(a,b,c,k);this.tri(a,c,d,k)}
@@ -20,13 +20,17 @@ export class Hull{constructor(){this.p=[];this.k=[]}
   g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('k',new T.Float32BufferAttribute(this.k,1));return g}}
 // k: 0 painted hull, 1 glass, 2 engine glow, 3 red, 4 cyan lamp, 5 black trim, 6 instrument screen
 export const throttle={value:.3};
-const mat=()=>new SM({uniforms:{t:U.t,th:throttle},side:T.DoubleSide,vertexShader:'attribute float k;varying float K;varying vec3 w,n,p;void main(){K=k;p=position;w=(modelMatrix*vec4(position,1.)).xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
- fragmentShader:'uniform float t,th;varying float K;varying vec3 w,n,p;'+GLSL+`void main(){vec3 N=normalize(n),v=normalize(cameraPosition-w);if(dot(N,v)<0.)N=-N;float S=shad(w,N);vec3 c;
-  if(K<.5){vec2 q=abs(n.y)>.6?p.xz:p.zy;vec2 g=abs(fract(q*vec2(1.1,.7)+.03)-.5);float ln=smoothstep(.47,.495,max(g.x,g.y)),m=vn(q*3.)*.5+vn(q*17.)*.5;vec3 a=mix(vec3(.050,.058,.072),vec3(.085,.095,.115),step(.5,h2(floor(q*vec2(1.1,.7)+.53))))*(.75+.5*m)*(1.-.6*ln);c=lit(a,N,v,w,.26+.22*m,.22,1.,S);}
+// paint jobs: two hull tones, trim, lamps, shine, and whether the wings carry the city flag's stripes. m: medals needed, w: endless wave needed
+export const PAINTS=[{n:'Midnight',m:0,a:[.050,.058,.072],b:[.085,.095,.115],c:[.55,.03,.03],l:[.25,1.5,2],s:.22},{n:'Arctic',m:1,a:[.50,.53,.57],b:[.62,.65,.69],c:[.95,.30,.02],l:[.25,1.5,2],s:.12},{n:'Crimson',m:2,a:[.26,.012,.016],b:[.36,.022,.024],c:[.70,.66,.60],l:[2,1.1,.3],s:.2},{n:'Chicago',m:4,a:[.60,.62,.65],b:[.68,.70,.73],c:[.70,.015,.03],l:[.5,1.5,2.2],s:.1,f:1},{n:'Solid gold',m:6,a:[.62,.36,.07],b:[.72,.44,.10],c:[.05,.05,.06],l:[2.2,1.5,.4],s:.6,f:2},{n:'Alien hide',w:10,m:0,a:[.030,.075,.030],b:[.075,.025,.10],c:[.30,.90,.08],l:[.5,2.4,.35],s:.4}];
+const PU={pa:{value:new T.Vector3()},pb:{value:new T.Vector3()},pc:{value:new T.Vector3()},pl:{value:new T.Vector3()},ps:{value:.22},pf:{value:0}};
+export function paint(i){const p=PAINTS[i]||PAINTS[0];PU.pa.value.set(...p.a);PU.pb.value.set(...p.b);PU.pc.value.set(...p.c);PU.pl.value.set(...p.l);PU.ps.value=p.s;PU.pf.value=p.f||0}paint(0);
+const mat=()=>new SM({uniforms:{t:U.t,th:throttle,...PU},side:T.DoubleSide,vertexShader:'attribute float k;varying float K;varying vec3 w,n,p;void main(){K=k;p=position;w=(modelMatrix*vec4(position,1.)).xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+ fragmentShader:'uniform float t,th,ps,pf;uniform vec3 pa,pb,pc,pl;varying float K;varying vec3 w,n,p;'+GLSL+`void main(){vec3 N=normalize(n),v=normalize(cameraPosition-w);if(dot(N,v)<0.)N=-N;float S=shad(w,N);vec3 c;
+  if(K<.5){vec2 q=abs(n.y)>.6?p.xz:p.zy;vec2 g=abs(fract(q*vec2(1.1,.7)+.03)-.5);float ln=smoothstep(.47,.495,max(g.x,g.y)),m=vn(q*3.)*.5+vn(q*17.)*.5;vec3 a=mix(pa,pb,step(.5,h2(floor(q*vec2(1.1,.7)+.53))))*(.75+.5*m)*(1.-.6*ln);float sx=abs(p.x);a=mix(a,vec3(.10,.38,.62),step(.5,pf)*step(pf,1.5)*max(step(abs(sx-4.),.42),step(abs(sx-6.4),.42)));c=lit(a,N,v,w,.26+.22*m,ps,1.,S);if(pf>1.5)c*=vec3(1.3,.80,.26);}
   else if(K<1.5){c=lit(vec3(.03,.018,.006),N,v,w,.04,.45,1.,S)+vec3(.02,.05,.07);}
   else if(K<2.5){float r=.7+.3*sin(t*70.);c=mix(vec3(.1,.5,1.6),vec3(1.6,2.2,3.),th)*(.8+2.2*th*r);}
-  else if(K<3.5)c=lit(vec3(.55,.03,.03),N,v,w,.35,.05,1.,S);
-  else if(K<4.5)c=vec3(.25,1.5,2.)*(.8+.3*sin(t*3.+p.z*9.));
+  else if(K<3.5)c=lit(pc,N,v,w,.35,.05,1.,S);
+  else if(K<4.5)c=pl*(.8+.3*sin(t*3.+p.z*9.));
   else if(K<5.5){float m=vn(p.xz*40.)*.5+vn(p.xy*60.)*.5;c=lit(vec3(.022,.024,.028)*(.7+.6*m),N,v,w,.55,.05,1.,S)+vec3(.004,.010,.014);}
   else{vec2 q=p.xz*vec2(14.,18.);float b=step(.75,fract(q.y))*step(h2(floor(vec2(q.y,t*2.))),fract(q.x*.37+.5)),l=smoothstep(.08,.0,abs(fract(q.x+sin(q.y+t))-.5));c=vec3(.01,.05,.07)+vec3(.15,.9,1.1)*(b*.35+l*.25)*(.85+.15*sin(p.x*900.));}
   gl_FragColor=vec4(outc(c,w),1.);}`});

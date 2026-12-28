@@ -1,6 +1,6 @@
 # Chicago Night Flight
 
-You are the Captain, call sign Nightfall, test pilot for an agency that does not exist. Fly its secret aircraft, the Kestrel: a comic book briefing, flight training with Sergeant Rourke, four waves over Chicago while the rest of the world falls, then a rocket boost to orbit to take down the mothership. Win and the surviving jets escort you home, with six medals to earn. Runs in a VR headset's browser (WebXR) or on a PC.
+You are the Captain, call sign Nightfall, test pilot for an agency that does not exist. Fly its secret aircraft, the Kestrel: a comic book briefing, flight training with Sergeant Rourke, four waves over Chicago while the rest of the world falls, then a rocket boost to orbit to take down the mothership. Win and the surviving jets escort you home, with six medals to earn. Then try to top the score board in endless mode, on three difficulty levels, in paint jobs you unlock with medals. Runs in a VR headset's browser (WebXR) or on a PC.
 
 - Map data © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). `city.json` is derived from it and shared under the same license.
 - 3D rendering by [three.js](https://threejs.org) (MIT license).

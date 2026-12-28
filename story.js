@@ -1,14 +1,14 @@
 // The story from first page to last: comic book, the sergeant's training, four waves over Chicago, the climb to orbit, and the nuke.
 import * as T from 'three';
-import {LINES} from './lines.js?v=9';
-import {START,MP} from './space.js?v=9';
+import {LINES} from './lines.js?v=10';
+import {START,MP} from './space.js?v=10';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),R=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 // each panel: picture, centre x, centre y, width, height (the page is 3 wide and 1.9 high)
 const PAGES={medals:[[['m1',0,0,2.92,1.8]]],family:[[['f1',0,.48,2.92,.87],['f2',-.75,-.48,1.42,.87],['f3',.75,-.48,1.42,.87]]],intro:[[['c1',-.79,0,1.35,1.8],['c2',.70,0,1.5,1.8]],[['c3',-.62,0,1.7,1.8],['c4',.89,0,1.15,1.8]],[['c9',0,0,2.92,1.8]],[['c5',-.75,.48,1.42,.87],['c6',.75,.48,1.42,.87],['c7',-.75,-.48,1.42,.87],['c8',.75,-.48,1.42,.87]]],outro:[[['e1',0,.48,2.92,.87],['e2',-.75,-.48,1.42,.87],['e3',.75,-.48,1.42,.87]]]};
 export function buildStory(H){const{S,rig,cam,head,vel,foes,scene}=H,X=H.space,_a=V(),_b=V();
  const Y={sub:'',book:false,lock:false,lift:0,point:null,ring:null,step:0,steps:0,cd:0,skippable:false};
  // ---------- the sergeant's radio
- const raw={},buf={},q=[];let cur=null;for(const k in LINES)fetch('voice/'+k+'.mp3?v=9').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)raw[k]=b}).catch(()=>{});
+ const raw={},buf={},q=[];let cur=null;for(const k in LINES)fetch('voice/'+k+'.mp3?v=10').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)raw[k]=b}).catch(()=>{});
  function decode(){const ac=H.ac();if(!ac)return;for(const k in raw){const b=raw[k];delete raw[k];ac.decodeAudioData(b).then(d=>buf[k]=d).catch(()=>{})}}
  const say=(id,cb)=>q.push([id,cb]),hush=()=>{q.length=0;if(cur){try{cur.s?.stop()}catch{}cur=null}Y.sub='';H.duck(1)};
  function radio(){decode();const now=H.time();if(cur&&now>cur.end){const c=cur.cb;cur=null;Y.sub='';H.duck(1);c?.()}if(!cur&&q.length){const[id,cb]=q.shift(),ac=H.ac(),L=LINES[id];cur={id,cb,end:now+L[1]+.3};Y.sub=/^([ce]\d|f[123]|m1)/.test(id)?'':L[0];H.duck(.38);if(buf[id]&&ac){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf[id];g.gain.value=1.15;s.connect(g).connect(ac.destination);s.start();cur.s=s}}}
@@ -17,7 +17,7 @@ export function buildStory(H){const{S,rig,cam,head,vel,foes,scene}=H,X=H.space,_
  function reset(){hush();later.length=0;Y.lock=false;Y.lift=0;Y.point=null;Y.cd=0;Y.skippable=false;if(ring.parent)scene.remove(ring);Y.ring=null;for(const f of foes.slice())if(f.body)gone(f);H.hands.extra.length=0;closeBook()}
  // ---------- the comic book
  const book=new T.Group(),black=new T.Mesh(new T.SphereGeometry(9,24,16),new T.MeshBasicMaterial({color:0x05060c,side:T.BackSide,depthTest:false,depthWrite:false,fog:false}));black.renderOrder=30;black.frustumCulled=false;book.add(black);const tx={},panels=[],tl=new T.TextureLoader();
- for(const p of[['m0'],['m1'],...PAGES.intro.flat(),...PAGES.outro.flat(),...PAGES.family.flat()])tl.load('comic/'+p[0]+'.webp?v=9',t=>{t.anisotropy=8;tx[p[0]]=t},undefined,()=>{});
+ for(const p of[['m0'],['m1'],...PAGES.intro.flat(),...PAGES.outro.flat(),...PAGES.family.flat()])tl.load('comic/'+p[0]+'.webp?v=10',t=>{t.anisotropy=8;tx[p[0]]=t},undefined,()=>{});
  let set=null,page=0,idx=0,done=null;
  function openBook(which,f){set=PAGES[which];page=idx=0;done=f;Y.book=Y.lock=true;Y.skippable=true;H.earth(false);place();next()}
  function place(){book.removeFromParent();if(H.xr()){rig.add(book);const y=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ').y;book.position.copy(cam.position);book.rotation.set(0,y,0);book.userData.d=2.35}else{cam.add(book);book.position.set(0,0,0);book.rotation.set(0,0,0);const h=Math.tan(cam.fov*Math.PI/360);book.userData.d=Math.max(1.0/h,1.56/(h*cam.aspect))}}
@@ -54,11 +54,11 @@ export function buildStory(H){const{S,rig,cam,head,vel,foes,scene}=H,X=H.space,_
  // ---------- Chicago
  function earth(w=0){reset();S.stage='earth';S.wave=w;S.over=S.won=false;S.hp=S.city=100;S.next=H.time()+(w?4:2.5);H.earth(true);H.toast(w?'Wave '+(w+1)+' of 4':'They\'re coming','Protect the city',4);H.jets(2)}
  const save=v=>{try{localStorage.chiStage=v;localStorage.chiRun=JSON.stringify(S.run)}catch{}};
- function wave(w){save(w);if(w<4)say('w'+w);else say('w4')}
+ function wave(w){if(S.endless){try{localStorage.chiFar=Math.max(w,+localStorage.chiFar||0)}catch{}if(w===1)say('x1');else if(w%10===0)say('x10');else if(w%5===0)say('x5');return}save(w);if(w<4)say('w'+w);else say('w4')}
  // between waves, news of the rest of the world: each time there is less of it left
  const WORLD={1:['London and Paris have fallen','9 cities still standing'],2:['Tokyo, Sydney and Cairo have fallen','4 cities still standing'],3:['New York has fallen','Chicago is the last city standing']};
  function news(w){if(S.stage!=='earth')return;H.toast(...WORLD[w],7);H.sfx.siren();H.rumble(.25,300);say('n'+w)}
- function cleared(){const w=S.wave;H.fanfare();if(w<3)say('wc');at(w<3?4.2:2.4,()=>news(w))}
+ function cleared(){const w=S.wave;H.fanfare();if(S.endless){if(w%3===1)say('wc');return}if(w<3)say('wc');at(w<3?4.2:2.4,()=>news(w))}
  // ---------- the climb
  function boost(){hush();later.length=0;S.stage='boost';S.next=0;S.hp=100;save('space');H.fanfare();H.toast('The giant is dead','',5);say('b1');say('b2',()=>openBook('family',()=>{if(S.stage!=='boost')return;Y.lock=true;H.toast('Rocket boost','Hold on',9);H.sfx.charge(head);say('b3',()=>{Y.lift=.001;H.rumble(1,1500)})}))}
  function lift(dt){Y.lift+=dt;const t=Y.lift,v=Math.min(1100,60*t*t);vel.set(0,v,0);rig.position.y+=v*dt;head.y+=v*dt;H.throttle.value=1;X.dust(Math.min(.9,t*.3),vel);H.rumble(.5,80);if((Y.rs=(Y.rs||0)-dt)<0){Y.rs=.32;H.sfx.rocket(head)}const y=head.y;H.veil(cl((y-1300)/900,0,1));if(y>2350){Y.lift=0;arrive()}}
@@ -95,7 +95,7 @@ export function buildStory(H){const{S,rig,cam,head,vel,foes,scene}=H,X=H.space,_
   space(){reset();S.stage='boost';H.earth(true);S.hp=100;say('b2',()=>{Y.lock=true});say('b3',()=>{Y.lift=.001})},
   skip(){if(S.stage==='intro'){closeBook();train()}else if(S.stage==='train'){earth()}else if(S.stage==='parade')medals();else if(Y.book){const f=done;closeBook();hush();later.length=0;f?.()}},
   drone(f){H.boom(f.p,1.4);H.sfx.boom(f.p,1);S.score+=50;gone(f)},
-  died(){hush();say(S.space?'sf':'wd')},home(){return S.space?(S.stage==='space1'?START:V(150,1250,-2250)):null},fell(){hush();say('cf')},
+  died(){hush();say(S.space?'sf':'wd')},home(){return S.space?(S.stage==='space1'?START:V(150,1250,-2250)):null},fell(top){hush();say(S.endless?top?'xr':'xf':'cf')},
   top(){return S.stage==='train'?'Training '+cl(Y.step+1>9?plan.length:Y.step+1,1,Y.steps)+' of '+Y.steps:S.stage==='space1'?(foes.length?'Fighters left '+foes.length:''):S.stage==='space2'?'Towers left '+foes.filter(f=>f.type==='tower').length:S.stage==='nuke'?'Throw the nuke into the core':S.stage==='run'?'Detonation in '+Math.max(0,Y.cd).toFixed(1):S.stage==='boost'?'Rocket boost':S.stage==='intro'||S.stage==='win'||S.stage==='parade'?'':null},
   update(dt){radio();const now=H.time();for(let i=0;i<later.length;i++)if(now>later[i][0]){const f=later.splice(i--,1)[0][1];f()}if(Y.book)pageAnim(dt);if(Y.lift)lift(dt);if(Y.rise)rising(dt);X.update(dt);if(S.space&&!Y.rise)X.dust(cl(vel.length()/200,.12,.8),vel);
    if(S.stage==='train')training(dt);else if(S.stage==='space1'&&S.batch&&!foes.length){if(S.batch===1){S.batch=2;S.score+=500;H.upgrade();H.toast('More of them','',2.5);at(2,()=>squad(SQUAD[1]));S.batch=1.5;at(2.1,()=>S.batch=2)}else if(S.batch===2){S.batch=0;towers()}}

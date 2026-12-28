@@ -1,7 +1,7 @@
 // The final monster: a skyscraper-sized beast that wades in from the lake, tears down towers and swings at you.
 // Body adapted from the CC0 "dinosaur" model by damik (opengameart.org/content/dinosaur-1), re-shaped and rigged here.
 import * as T from 'three';
-import {U,GLSL,SM} from './city.js?v=9';
+import {U,GLSL,SM} from './city.js?v=10';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),R=(a,b)=>a+Math.random()*(b-a),K=56,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ez=u=>u*u*(3-2*u);
 export async function loadKaiju(){
  const tx=async(u)=>{const t=await new T.TextureLoader().loadAsync(u);t.anisotropy=4;return t},[r,c,n]=await Promise.all([fetch('kaiju.bin?v=6').then(r=>{if(!r.ok)throw Error('kaiju.bin '+r.status);return r.arrayBuffer()}),tx('kaiju_c.jpg?v=6'),tx('kaiju_n.jpg?v=6')]);

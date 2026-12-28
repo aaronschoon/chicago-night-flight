@@ -204,6 +204,26 @@ export const LINES={
 "This one's for them. Light the rockets.",
 2.75
 ],
+"x1": [
+"No script tonight, Captain. They will keep coming until the city falls. Let's see how long you can hold them.",
+5.83
+],
+"x5": [
+"Something rather large is wading ashore. You know what to do.",
+3.51
+],
+"x10": [
+"Oh dear. Another one, from the lake. Four wounds, Captain. Same as before.",
+4.25
+],
+"xr": [
+"I do believe that's a new record. Your name goes at the top of the wall.",
+4.15
+],
+"xf": [
+"The city's gone quiet. But you held them longer than anyone had a right to. Shall we go again?",
+5.28
+],
 "k1": [
 "Dad! It's us! Come home!",
 1.58
