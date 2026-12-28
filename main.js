@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {buildCity,U,GLSL} from './city.js';
+import {Score,bake} from './music.js?v=3';
 T.ColorManagement.enabled=false;
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),R=(a,b)=>a+Math.random()*(b-a),clamp=T.MathUtils.clamp;
 $('stars').innerHTML='<svg viewBox="-10 -10 20 20"><path d="M0-10 2.9-5 8.7-5 5.8 0 8.7 5 2.9 5 0 10-2.9 5-8.7 5-5.8 0-8.7-5-2.9-5Z"/></svg>'.repeat(4);
@@ -82,7 +83,7 @@ function aliens(dt){
   if(b.on){_q.setFromUnitVectors(Z,_b.copy(b.v).normalize());_m.compose(b.p,_q,b.foe?_s.set(1.3,1.3,9):_s.set(.35,.35,16));bolts.setMatrixAt(j,_m)}else bolts.setMatrixAt(j,ZERO)}
  bolts.instanceMatrix.needsUpdate=true;
  if(S.mode==='war'&&!S.over){if(S.city<=0){S.over=true;S.city=0;S.best=Math.max(S.best,S.score);try{localStorage.chiBest=S.best}catch{}toast('Chicago has fallen','Score '+S.score+'. Best '+S.best+'. Press '+(ren.xr.isPresenting?'A':'R')+' to try again',1e9)}
-  else if(S.next){if(time>S.next)wave()}else if(!foes.length){S.next=time+6;S.score+=S.wave*200;toast('Wave '+S.wave+' cleared','Next wave in a few seconds')}}
+  else if(S.next){if(time>S.next)wave()}else if(!foes.length){S.next=time+6;S.score+=S.wave*200;score?.fanfare();toast('Wave '+S.wave+' cleared','Next wave in a few seconds')}}
 }
 let respawn=0;
 function hurt(n){if(respawn||S.mode!=='war')return;S.hp-=n;S.hurt=time;S.flash=1;sfx.hit();pulse('left',.7,80);pulse('right',.7,80);if(S.hp<=0){boom(head,2);S.city=Math.max(1,S.city-10);respawn=time+2.2;toast('Shot down','Back over the lake in a moment')}}
@@ -91,9 +92,13 @@ const rings=new T.Group();rings.visible=false;scene.add(rings);
 function label(txt){const c=document.createElement('canvas');c.width=1024;c.height=160;const g=c.getContext('2d');g.font='900 104px "Big Shoulders Display",Impact,sans-serif';g.textAlign='center';g.fillStyle='#fff';g.shadowColor='#000';g.shadowBlur=14;g.fillText(txt,512,115);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(150,23,1);return s}
 function mkRings(){LM.forEach((l,i)=>{const g=new T.Group(),m=new T.Mesh(new T.TorusGeometry(17,.8,10,48),new T.MeshBasicMaterial({color:0x8fd0ee}));g.add(m);const s=label(l[0]);s.position.y=33;g.add(s);let y=l[4];g.position.set(l[2],y,l[3]);g.userData={i,m};rings.add(g)})}
 // ---------- sound, all synthesised
-let ac,wind,noise;const sfx={};
+let ac,wind,noise,score;const sfx={};
 function audio(){if(ac){ac.resume();return}try{ac=new AudioContext()}catch{return}
- const n=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=n;const s=ac.createBufferSource();s.buffer=n;s.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=.6;const g=ac.createGain();g.gain.value=0;s.connect(f).connect(g).connect(ac.destination);s.start();wind={f,g}}
+ const n=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=n;const s=ac.createBufferSource();s.buffer=n;s.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=.6;const g=ac.createGain();g.gain.value=0;s.connect(f).connect(g).connect(ac.destination);s.start();wind={f,g};score=new Score(ac);
+ const tune=()=>S.mode==='menu'?null:S.mode==='free'?'free':S.over?'fall':!S.wave?'dread':mother?'boss':'war';
+ setInterval(()=>{if(ac.state==='running')score.tick(tune())},60)}
+document.addEventListener('visibilitychange',()=>{if(ac&&!ren.xr.isPresenting)document.hidden?ac.suspend():ac.resume()});
+function music(){if(score)toast('Music '+(score.toggle()?'on':'off'),'',2)}
 const tone=(a,b,l,v,ty='sawtooth')=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=ty;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+l);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g).connect(ac.destination);o.start();o.stop(t+l)};
 const vol=p=>clamp(260/(p.distanceTo(head)+60),.06,1);
 sfx.zap=()=>tone(1500,240,.13,.07);sfx.foe=p=>tone(420,130,.28,.09*vol(p),'square');sfx.tick=()=>tone(900,500,.06,.08,'square');sfx.hit=()=>tone(170,45,.35,.3);sfx.ring=()=>{tone(660,660,.35,.12,'sine');setTimeout(()=>tone(990,990,.6,.12,'sine'),120)};sfx.siren=()=>{tone(300,620,1,.1,'triangle');setTimeout(()=>tone(620,300,1,.1,'triangle'),900)};
@@ -129,7 +134,7 @@ function fire(o,d){if(cool>0)return;cool=.13;let best=.075,tg=null;for(const f o
 // ---------- PC input
 const cv=ren.domElement;let drag=false,firing=false,tfly=false;
 const playing=()=>S.mode!=='menu'&&$('menu').hidden;
-addEventListener('keydown',e=>{keys[e.code]=true;if(playing()&&/^(Space|Arrow)/.test(e.code))e.preventDefault();if(e.code==='KeyR'&&S.mode==='war'&&playing())startInvasion();if(e.code==='Escape'&&playing()&&!document.pointerLockElement)menu()});
+addEventListener('keydown',e=>{keys[e.code]=true;if(playing()&&/^(Space|Arrow)/.test(e.code))e.preventDefault();if(e.code==='KeyM'&&!e.repeat&&playing())music();if(e.code==='KeyR'&&S.mode==='war'&&playing())startInvasion();if(e.code==='Escape'&&playing()&&!document.pointerLockElement)menu()});
 addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;firing=false});
 const mv=(x,y,k)=>{look.yaw-=x*k;look.pitch=clamp(look.pitch-y*k,-1.5,1.5)};let lx,ly;
 cv.addEventListener('pointerdown',e=>{if(!playing())return;drag=true;lx=e.clientX;ly=e.clientY;if(e.pointerType==='mouse'){firing=true;lock()}});
@@ -160,7 +165,7 @@ function frame(_,xf){const dt=Math.min(clock.getDelta(),.05),xr=ren.xr.isPresent
   const ax=L.src?.gamepad?.axes;if(ax&&(Math.abs(ax[2])>.15||Math.abs(ax[3])>.15))want.add(_a.set(ax[2],0,ax[3]).multiplyScalar(45).applyQuaternion(camQ));
   if(Rr.obj&&(Rr.sel||btn('right',0)?.pressed)&&!respawn){Rr.obj.getWorldPosition(np);fw.set(0,0,-1).applyQuaternion(Rr.obj.getWorldQuaternion(_q));fire(np.clone().addScaledVector(fw,1),fw.clone())}
   const rx=Rr.src?.gamepad?.axes?.[2]||0;if(Math.abs(rx)>.6){if(!Rr.st){Rr.st=true;turn(-Math.sign(rx)*Math.PI/6)}}else if(Math.abs(rx)<.3)Rr.st=false;
-  const A=!!btn('right',4)?.pressed,B=!!btn('right',5)?.pressed;if(A&&!Rr.ax){if(S.mode==='war'&&!S.over)startFree();else startInvasion()}if(B&&!Rr.bx){S.vig=!S.vig;toast('Comfort shading '+(S.vig?'on':'off'),'',2)}Rr.ax=A;Rr.bx=B}
+  const A=!!btn('right',4)?.pressed,B=!!btn('right',5)?.pressed;if(A&&!Rr.ax){if(S.mode==='war'&&!S.over)startFree();else startInvasion()}if(B&&!Rr.bx){S.vig=!S.vig;toast('Comfort shading '+(S.vig?'on':'off'),'',2)}Rr.ax=A;Rr.bx=B;const X=!!btn('left',4)?.pressed;if(X&&!L.ax)music();L.ax=X}
  else{rig.rotation.y=0;cam.rotation.set(look.pitch,look.yaw,0);cam.updateMatrixWorld();cam.getWorldPosition(head);cam.getWorldQuaternion(camQ);
   if(!paused){const k=c=>keys[c]?1:0;want.set(k('KeyD')+k('ArrowRight')-k('KeyA')-k('ArrowLeft'),0,k('KeyS')+k('ArrowDown')-k('KeyW')-k('ArrowUp')-(tfly?1:0));if(want.lengthSq())want.normalize();want.applyQuaternion(camQ);want.y+=k('Space')-k('KeyC');max=k('ShiftLeft')||k('ShiftRight')?230:95;want.multiplyScalar(max);
    if(firing&&!respawn){fw.set(0,0,-1).applyQuaternion(camQ);np.set(cool*0+(shot++%2?1.2:-1.2),-.9,-2).applyQuaternion(camQ).add(head);fire(np.clone(),fw.clone())}}}
@@ -184,10 +189,10 @@ function frame(_,xf){const dt=Math.min(clock.getDelta(),.05),xr=ren.xr.isPresent
  hud(xr);city.anim(time);ren.render(scene,cam)}
 let shot=0,slow=0;const clock=new T.Clock();
 if(window.__noauto!==true)ren.setAnimationLoop(frame);
-window.G={S,rig,cam,look,vel,foes,head,ren,scene,keys,frame,startInvasion,startFree,wave,spawn,bl,ctl,get city(){return city},get time(){return time}};
+window.G={get score(){return score},get ac(){return ac},S,rig,cam,look,vel,foes,head,ren,scene,keys,frame,startInvasion,startFree,wave,spawn,bl,ctl,get city(){return city},get time(){return time}};
 // ---------- load
 try{const r=await fetch('city.json');if(!r.ok)throw Error('city.json '+r.status);const data=await r.json();await document.fonts?.load?.('900 40px "Big Shoulders Display"').catch(()=>{});
- city=await buildCity(scene,data);mkRings();
+ city=await buildCity(scene,data);mkRings();bake();
  $('msg').textContent='The real downtown, after dark. Weave between the towers, or defend them when the saucers arrive.';
  vrOK=!!await navigator.xr?.isSessionSupported?.('immersive-vr').catch(()=>false);$('bflat').hidden=!vrOK;
  if(vrOK)$('msg').textContent='Pick one to step into VR. Hold the left trigger to fly where you point, and pull the right trigger to shoot.';
