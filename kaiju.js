@@ -1,10 +1,10 @@
 // The final monster: a skyscraper-sized beast that wades in from the lake, tears down towers and swings at you.
 // Body adapted from the CC0 "dinosaur" model by damik (opengameart.org/content/dinosaur-1), re-shaped and rigged here.
 import * as T from 'three';
-import {U,GLSL} from './city.js?v=5';
+import {U,GLSL,SM} from './city.js?v=6';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),R=(a,b)=>a+Math.random()*(b-a),K=56,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ez=u=>u*u*(3-2*u);
 export async function loadKaiju(){
- const tx=async(u)=>{const t=await new T.TextureLoader().loadAsync(u);t.anisotropy=4;return t},[r,c,n]=await Promise.all([fetch('kaiju.bin?v=5').then(r=>{if(!r.ok)throw Error('kaiju.bin '+r.status);return r.arrayBuffer()}),tx('kaiju_c.jpg?v=5'),tx('kaiju_n.jpg?v=5')]);
+ const tx=async(u)=>{const t=await new T.TextureLoader().loadAsync(u);t.anisotropy=4;return t},[r,c,n]=await Promise.all([fetch('kaiju.bin?v=6').then(r=>{if(!r.ok)throw Error('kaiju.bin '+r.status);return r.arrayBuffer()}),tx('kaiju_c.jpg?v=6'),tx('kaiju_n.jpg?v=6')]);
  const hl=new DataView(r).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(r,4,hl))),g=new T.BufferGeometry();let o=4+hl;const take=(A,k)=>{const a=new A(r.slice(o,o+k*A.BYTES_PER_ELEMENT));o+=k*A.BYTES_PER_ELEMENT;return a};
  const p=take(Int16Array,h.n*4),P=new Float32Array(h.n*3);for(let i=0;i<h.n;i++)for(let j=0;j<3;j++)P[i*3+j]=p[i*4+j]/32767*h.s;g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('uv',new T.BufferAttribute(take(Uint16Array,h.n*2),2,true));
  const q=take(Int8Array,h.n*4),Nn=new Int8Array(h.n*3),F=new Float32Array(h.n);for(let i=0;i<h.n;i++){for(let j=0;j<3;j++)Nn[i*3+j]=q[i*4+j];F[i]=q[i*4+3]/127}g.setAttribute('normal',new T.BufferAttribute(Nn,3,true));g.setAttribute('fl',new T.BufferAttribute(F,1));
@@ -18,7 +18,7 @@ export function buildKaiju(scene,data,city,ruin,foes,H){
  for(const k in B){const p=PAR[k];(p?B[p]:root).add(B[k]);B[k].position.copy(rest[k]);if(p)B[k].position.sub(rest[p])}
  const inv=list.map((b,i)=>new T.Matrix4().makeTranslation(...data.bones[i][1].map(v=>-v))),len=k=>rest[k].distanceTo(end[k]),dir=k=>end[k].clone().sub(rest[k]).normalize(),rd={},rl={};for(const k in B){rd[k]=dir(k);rl[k]=len(k)}
  const uni={t:U.t,map:{value:data.c},nm:{value:data.n},hot:{value:0},hit:{value:0},fz:U.fz};
- const mesh=new T.SkinnedMesh(data.g,new T.ShaderMaterial({uniforms:uni,side:T.DoubleSide,vertexShader:`#include <skinning_pars_vertex>
+ const mesh=new T.SkinnedMesh(data.g,new SM({uniforms:uni,side:T.DoubleSide,vertexShader:`#include <skinning_pars_vertex>
   attribute float fl;varying float F;varying vec2 q;varying vec3 p,w,n;
   void main(){F=fl;q=uv;p=position;vec3 transformed=position,objectNormal=normal;
   #include <skinbase_vertex>
@@ -26,23 +26,22 @@ export function buildKaiju(scene,data,city,ruin,foes,H){
   #include <skinning_vertex>
   w=(modelMatrix*vec4(transformed,1.)).xyz;n=normalize(mat3(modelMatrix)*objectNormal);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
  fragmentShader:'uniform float t,hot,hit,fz;uniform sampler2D map,nm;varying float F;varying vec2 q;varying vec3 p,w,n;'+SKIN+`
-  void main(){vec3 v=normalize(cameraPosition-w),N=normalize(n);if(dot(N,v)<0.)N=-N;float cd=distance(cameraPosition,w);vec3 c;float gloss=.25,nv;
+  void main(){vec3 v=normalize(cameraPosition-w),N=normalize(n);if(dot(N,v)<0.)N=-N;float cd=distance(cameraPosition,w);vec3 c,em=vec3(0.);float gloss=.25,nv;
    vec3 L1=normalize(vec3(.75,.45,.3)),L2=normalize(vec3(-.6,-.35,.45));
    if(F>.4&&F<.52){float s=pow(max(0.,dot(N,v)),1.5);c=mix(vec3(.7,.05,.0),vec3(1.5,.85,.25),s)*(1.+.3*sin(t*3.));gl_FragColor=vec4(fog(c,w,cameraPosition),1.);return;}
-   if(F>.5){float k=(F-.55)/.45;float st=.75+.25*vn(vec2(k*24.,p.x*9.));c=mix(vec3(.13,.09,.07),vec3(.78,.70,.52),smoothstep(-.1,.75,k))*st;gloss=.6;c*=.30+.75*max(0.,dot(N,L1))+.35*max(0.,dot(N,L2));}
+   if(F>.5){float k=(F-.55)/.45;float st=.75+.25*vn(vec2(k*24.,p.x*9.));c=mix(vec3(.16,.11,.085),vec3(.74,.66,.50),smoothstep(-.1,.75,k))*st;gloss=.75;}
    else{vec3 dp1=dFdx(w),dp2=dFdy(w);vec2 du1=dFdx(q),du2=dFdy(q);vec3 a=cross(dp2,N),b=cross(N,dp1),Tn=a*du1.x+b*du2.x,Bn=a*du1.y+b*du2.y;float im=inversesqrt(max(dot(Tn,Tn),dot(Bn,Bn))+1e-12);vec3 m=texture2D(nm,q).xyz*2.-1.;N=normalize(Tn*im*m.x*1.5+Bn*im*m.y*1.5+N*max(m.z,.2));
     vec3 tx=texture2D(map,q).rgb;float l=dot(tx,vec3(.3,.6,.1)),tooth=smoothstep(.50,.68,l)*smoothstep(.0,.12,tx.r-tx.b);
     vec2 pl=abs(n.y)>.75?p.xz:vec2(p.z+p.x*.6,p.y);pl+=.05*vec2(vn(pl*5.),vn(pl*5.+9.));vec2 ce=cells(pl*15.),cf=cells(pl*46.);float nr=1.-smoothstep(260.,900.,cd),n2=1.-smoothstep(70.,260.,cd);
     float sc=mix(1.,(.42+.58*smoothstep(.0,.30,ce.y))*(1.25-.6*ce.x),nr)*mix(1.,smoothstep(.0,.25,cf.y)*.45+.6,n2);
     float bl=vn(pl*2.3)*.6+vn(pl*6.)*.4;c=mix(vec3(.105,.10,.105),vec3(.30,.235,.21),bl)*(.45+1.7*l);c=mix(c,vec3(.34,.17,.15),smoothstep(.55,.8,vn(pl*3.1+4.))*.55);c*=.30+.85*sc;c=mix(c,vec3(.75,.68,.5),tooth);
     if(p.z>2.75&&tx.b>tx.g*.95)c=vec3(.30,.05,.05)*(.6+sc);
-    gloss=.30+.5*sc*(1.-bl);c*=.26+.95*max(0.,dot(N,L1))+.5*max(0.,dot(N,L2))*vec3(1.5,.9,.6)+.25*max(0.,N.y);
-    float r=abs(vn(p.xy*2.2+p.z*1.7)-.5)+.35*abs(vn(p.zy*6.+p.x*4.)-.5);float cr=smoothstep(.055,.0,r)*(1.-tooth);float pu=.5+.5*sin(t*1.7-p.z*1.3-p.y);c+=vec3(1.7,.40,.05)*cr*(.45+.6*pu+hot*1.3);}
-   nv=max(0.,dot(N,v));vec3 h=normalize(v+L1);c+=vec3(.50,.55,.68)*pow(max(0.,dot(N,h)),34.)*gloss+vec3(.17,.15,.20)*pow(1.-nv,3.)+vec3(.34,.16,.06)*pow(1.-nv,2.5)*exp(-w.y/150.);c+=vec3(1.,.4,.15)*hit*.35+vec3(.75,.85,1.1)*fz*(.12+.5*pow(1.-nv,2.));
-   gl_FragColor=vec4(fog(c,w,cameraPosition),1.);}`}));
+    gloss=.30+.5*sc*(1.-bl);c*=1.35;
+    float r=abs(vn(p.xy*2.2+p.z*1.7)-.5)+.35*abs(vn(p.zy*6.+p.x*4.)-.5);float cr=smoothstep(.055,.0,r)*(1.-tooth);float pu=.5+.5*sin(t*1.7-p.z*1.3-p.y);em=vec3(3.2,.55,.04)*cr*(.35+.6*pu+hot*1.4);}
+   c=lit(lin(c)*1.25,N,v,w,clamp(.78-.55*gloss,.2,1.),.05,.55+.45*smoothstep(-.6,.5,N.y),shad(w,N))+em+vec3(1.2,.3,.08)*hit*.5;gl_FragColor=vec4(outc(c,w),1.);}`}));
  mesh.frustumCulled=false;root.add(mesh);mesh.bind(new T.Skeleton(list,inv),new T.Matrix4());
  // ---------- weak spots
- const wm=()=>new T.ShaderMaterial({uniforms:{t:U.t,k:{value:1},hit:{value:0}},vertexShader:`uniform float t;varying vec3 n,w,p;void main(){p=position;vec3 q=position*(1.+.06*sin(t*4.)+.10*sin(position.x*5.+t*2.)*sin(position.y*6.));w=(modelMatrix*vec4(q,1.)).xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:'uniform float t,k,hit;varying vec3 n,w,p;'+SKIN+`void main(){float f=max(0.,dot(normalize(n),normalize(cameraPosition-w)));vec2 c=cells(p.xy*3.+p.z*2.);float e=smoothstep(.0,.25,c.y);vec3 o=mix(vec3(.22,.02,.0),mix(vec3(1.,.22,.02),vec3(1.7,1.1,.35),f*f),e)*(1.+.35*sin(t*5.));o+=vec3(1.)*hit;o=mix(vec3(.03,.02,.02)+vec3(.8,.16,.02)*(1.-e)*.6,o,k);gl_FragColor=vec4(fog(o,w,cameraPosition),1.);}`});
+ const wm=()=>new SM({uniforms:{t:U.t,k:{value:1},hit:{value:0}},vertexShader:`uniform float t;varying vec3 n,w,p;void main(){p=position;vec3 q=position*(1.+.06*sin(t*4.)+.10*sin(position.x*5.+t*2.)*sin(position.y*6.));w=(modelMatrix*vec4(q,1.)).xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:'uniform float t,k,hit;varying vec3 n,w,p;'+SKIN+`void main(){float f=max(0.,dot(normalize(n),normalize(cameraPosition-w)));vec2 c=cells(p.xy*3.+p.z*2.);float e=smoothstep(.0,.25,c.y);vec3 o=mix(vec3(.22,.02,.0),mix(vec3(1.,.22,.02),vec3(1.7,1.1,.35),f*f),e)*(1.+.35*sin(t*5.));o+=vec3(1.)*hit;o=mix(vec3(.03,.02,.02)+vec3(.8,.16,.02)*(1.-e)*.6,o,k);gl_FragColor=vec4(fog(o,w,cameraPosition),1.);}`});
  const WK=[['chest',V(0,2.28,.62),V(0,-1,.3),.40],['pelvis',V(0,3.72,-.62),V(0,1,-.35),.40],['chest',V(1.02,3.22,.62),V(1,.8,0),.36],['thR',V(-1.42,2.25,.15),V(-1,0,.3),.36]];
  const weak=WK.map(([b,p,n,r])=>{const m=new T.Mesh(new T.IcosahedronGeometry(1,3),wm());m.scale.setScalar(r);m.position.copy(p).sub(rest[b]);B[b].add(m);return{b,m,n:n.normalize(),r,f:null}});
  // ---------- movement
@@ -66,7 +65,7 @@ export function buildKaiju(scene,data,city,ruin,foes,H){
   for(const k of weak){const f=k.f;k.m.material.uniforms.hit.value=f?f.hit*.6:0;if(f){f.hit=Math.max(0,f.hit-dt*5);_a.copy(f.p);f.p.setFromMatrixPosition(k.m.matrixWorld);f.v.subVectors(f.p,_a).multiplyScalar(1/Math.max(dt,.005));if(f.v.length()>200)f.v.set(0,0,0);f.n.copy(k.n).transformDirection(B[k.b].matrixWorld)}}}
  const near=(p,a,b)=>{_a.subVectors(b,a);const l=_a.lengthSq()||1,k=cl(_b.subVectors(p,a).dot(_a)/l,0,1);return _b.copy(a).addScaledVector(_a,k).distanceTo(p)};
  function blocks(p,d){if(!S.active)return false;_c.copy(p);for(let i=0;i<3;i++){for(const c of caps)if(near(_c,c.a,c.b)<c.r*.86)return true;_c.addScaledVector(d,1/3)}return false}
- const rg=new T.IcosahedronGeometry(1,1);{const a=rg.attributes.position;for(let i=0;i<a.count;i++){const k=.75+.5*Math.abs(Math.sin(a.getX(i)*9+a.getY(i)*5+a.getZ(i)*7));a.setXYZ(i,a.getX(i)*k,a.getY(i)*k*1.3,a.getZ(i)*k)}}const rmat=new T.ShaderMaterial({uniforms:{t:U.t},vertexShader:'varying vec3 p,w;void main(){p=position;w=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:'uniform float t;varying vec3 p,w;'+GLSL+'void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w)));float k=vn(p.xy*3.+p.z*4.+t*.3);vec3 c=vec3(.10,.09,.09)*(.5+.6*abs(n.y))+vec3(1.6,.5,.08)*smoothstep(.5,.75,k);gl_FragColor=vec4(fog(c,w,cameraPosition),1.);}'});
+ const rg=new T.IcosahedronGeometry(1,1);{const a=rg.attributes.position;for(let i=0;i<a.count;i++){const k=.75+.5*Math.abs(Math.sin(a.getX(i)*9+a.getY(i)*5+a.getZ(i)*7));a.setXYZ(i,a.getX(i)*k,a.getY(i)*k*1.3,a.getZ(i)*k)}}const rmat=new SM({uniforms:{t:U.t},vertexShader:'varying vec3 p,w;void main(){p=position;w=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:'uniform float t;varying vec3 p,w;'+GLSL+'void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w)));float k=vn(p.xy*3.+p.z*4.+t*.3);vec3 c=vec3(.10,.09,.09)*(.5+.6*abs(n.y))+vec3(1.6,.5,.08)*smoothstep(.5,.75,k);gl_FragColor=vec4(fog(c,w,cameraPosition),1.);}'});
  const rock=()=>{let r=rocks.find(r=>!r.on);if(!r){r={m:new T.Mesh(rg,rmat),v:V(),on:false};scene.add(r.m);rocks.push(r)}r.on=r.m.visible=true;r.held=null;r.m.scale.setScalar(13);r.l=9;return r};
  const act=(a,s)=>{S.act=a;S.t=0;S.did=false;if(s)S.grab=s;for(const k of'LR')from[k].copy(hand[k])},live=()=>weak.filter(k=>k.f);
  function start(){S.active=true;root.visible=true;Object.assign(S,{dying:0,cd:5,ph:0,y:-340,sp:0,yaw:-Math.PI/2,tgt:null,twist:0,lean:0,jaw:1,tail:0,fall:0,grab:'',look:[0,0],step:0,chk:0,hurt:0});S.p.set(1330,0,170);act('rise');

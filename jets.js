@@ -1,6 +1,6 @@
 // Friendly fighter jets. They hunt the aliens with homing missiles, and fly patrols when it is quiet.
 import * as T from 'three';
-import {U,GLSL} from './city.js?v=5';
+import {U,GLSL,SM} from './city.js?v=6';
 function jetGeo(){const p=[],c=[],tri=(a,b,d,k)=>{p.push(...a,...b,...d);c.push(k,k,k)},quad=(a,b,d,e,k)=>{tri(a,b,d,k);tri(a,d,e,k)};
  // fuselage from cross-sections: z, half width, half height, centre y
  const S=[[-9.5,.05,.05,0],[-7,.55,.45,.05],[-4.5,.95,.75,.15],[-1,1.5,.8,.1],[4,1.6,.7,.05],[7,1.35,.55,.05]],ring=([z,w,h,y])=>[[-w,y,z],[-w*.55,y+h,z],[w*.55,y+h,z],[w,y,z],[w*.6,y-h,z],[-w*.6,y-h,z]];
@@ -10,9 +10,9 @@ function jetGeo(){const p=[],c=[],tri=(a,b,d,k)=>{p.push(...a,...b,...d);c.push(
  const cp=[[-6.2,.1,.5],[-4.6,.42,1.15],[-2.6,.45,1.2],[-.6,.1,.85]];for(let i=1;i<4;i++){const a=cp[i-1],b=cp[i];quad([-a[1]*1.2,.55,a[0]],[0,a[2],a[0]],[0,b[2],b[0]],[-b[1]*1.2,.55,b[0]],1);quad([a[1]*1.2,.55,a[0]],[0,a[2],a[0]],[0,b[2],b[0]],[b[1]*1.2,.55,b[0]],1)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('k',new T.Float32BufferAttribute(c,1));g.computeVertexNormals();return g}
 export function buildJets(scene,city,H){
- const mat=new T.ShaderMaterial({uniforms:{t:U.t},side:T.DoubleSide,vertexShader:`attribute float k;varying float K;varying vec3 w,n,p;void main(){K=k;p=position;w=(modelMatrix*vec4(position,1.)).xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:'uniform float t;varying float K;varying vec3 w,n,p;'+GLSL+`void main(){vec3 N=normalize(n),v=normalize(cameraPosition-w);if(dot(N,v)<0.)N=-N;float f=pow(1.-abs(dot(N,v)),3.);vec3 c=vec3(.26,.29,.34)*(.38+.45*max(0.,N.y)+.3*max(0.,dot(N,normalize(vec3(.75,.35,.3)))))+vec3(.35,.26,.22)*f;c*=.88+.12*step(.06,fract(p.z*.55));
-  if(K>.5&&K<1.5)c=vec3(.10,.09,.05)+vec3(.9,.7,.4)*f;if(K>1.5&&K<2.5){float a=clamp((p.z-7.)/5.5,0.,1.);c=mix(vec3(.75,.85,1.),vec3(1.,.42,.10),smoothstep(0.,.35,a))*(1.6-1.3*a)*(.85+.15*sin(t*60.+p.z*4.));}
-  if(K>2.5)c=K<3.5?vec3(.1,1.,.3):vec3(1.,.12,.1);gl_FragColor=vec4(fog(c,w,cameraPosition),1.);}`}),geo=jetGeo(),jets=[],miss=[];
+ const mat=new SM({uniforms:{t:U.t},side:T.DoubleSide,vertexShader:`attribute float k;varying float K;varying vec3 w,n,p;void main(){K=k;p=position;w=(modelMatrix*vec4(position,1.)).xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:'uniform float t;varying float K;varying vec3 w,n,p;'+GLSL+`void main(){vec3 N=normalize(n),v=normalize(cameraPosition-w);if(dot(N,v)<0.)N=-N;float S=shad(w,N),pn=step(.05,fract(p.z*.55))*step(.04,fract(p.x*.8+.02));vec3 a=vec3(.13,.145,.16)*(.8+.2*pn)*(.85+.3*vn(p.xz*2.));vec3 c=lit(a,N,v,w,.32+.15*vn(p.xz*4.),.25,1.,S);
+  if(K>.5&&K<1.5)c=lit(vec3(.02,.015,.005),N,v,w,.03,.35,1.,S);if(K>1.5&&K<2.5){float a=clamp((p.z-7.)/5.5,0.,1.);c=mix(vec3(1.2,1.6,3.),vec3(2.4,.7,.10),smoothstep(0.,.35,a))*(1.8-1.6*a)*(.85+.15*sin(t*60.+p.z*4.));}
+  if(K>2.5)c=K<3.5?vec3(.1,2.,.3):vec3(2.,.12,.1);gl_FragColor=vec4(outc(c,w),1.);}`}),geo=jetGeo(),jets=[],miss=[];
  const mm=new T.InstancedMesh(new T.CylinderGeometry(.16,.16,2.6,6).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xe8eef6}),24);mm.frustumCulled=false;mm.count=0;scene.add(mm);
  const a=new T.Vector3(),b=new T.Vector3(),f=new T.Vector3(),up=new T.Vector3(0,1,0),M=new T.Matrix4(),q=new T.Quaternion(),Z=new T.Vector3(0,0,-1),R=(x,y)=>x+Math.random()*(y-x);
  function call(n){while(jets.length<n){const i=jets.length,m=new T.Mesh(geo,mat);m.scale.setScalar(1.15);scene.add(m);const s=Math.floor(i/2);jets.push({m,p:new T.Vector3(4200+i*45,420+s*60,-900+i*60+s*400),v:new T.Vector3(-190,0,20),wp:new T.Vector3(),next:0,cool:R(1,3),bank:0,trail:0})}while(jets.length>n)scene.remove(jets.pop().m)}
