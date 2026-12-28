@@ -1,6 +1,6 @@
 // The invaders: black organic ships, and the pale things they set down in the streets.
 import * as T from 'three';
-import {U,GLSL,SM} from './city.js?v=6';
+import {U,GLSL,SM} from './city.js?v=7';
 const rng=s=>()=>{s=s*16807%2147483647;return s/2147483647},V=(x,y,z)=>new T.Vector3(x,y,z);
 class Shape{
  constructor(){this.p=[];this.k=[];this.a=[];this.b=[];this.x=[]}
@@ -112,12 +112,12 @@ export function buildBeasts(scene,street,city,foes,H,kd){
  // one monster steps out of the beam at (x,z). kind: 'beast' spindly climber, 'rav' heavy brute
  function release(x,z,kind,w,y0){const c=street.turns(x,z);if(!c.length)return null;const [st,s]=c[Math.floor(Math.random()*c.length)],rav=kind==='rav',sc=rav?R(6.2,7.6):R(18,23),hp=(rav?20:8)+w*2;
   const f={type:'beast',rav,p:V(x,y0,z),v:V(0,0,0),r:rav?19:17,hp,max:hp,pts:rav?600:250,hit:0,st,s,d:Math.random()<.5?1:-1,o:R(-.12,.12),sp:rav?9:R(11,15),sc,ph:R(0,6),yaw:R(0,6),cool:R(2,4),pause:0,fall:y0,gx:x,gz:z,step:0,spit:R(3,6)};foes.push(f);return f}
- function titan(){const f={type:'titan',rav:true,p:V(TP[0][0],30,TP[0][1]),v:V(0,0,0),r:30,hp:60,max:60,pts:2500,hit:0,i:0,q:0,d:1,sc:14.5,ph:0,yaw:0,cool:3,y:-60,step:0,spit:6};foes.push(f);H.sfx.roar(H.head,1.6)}
+ function titan(){const f={type:'titan',rav:true,p:V(TP[0][0],30,TP[0][1]),v:V(0,0,0),r:30,hp:60,max:60,pts:2500,hit:0,i:0,q:0,d:1,sc:14.5,ph:0,yaw:0,cool:3,y:-60,step:0,spit:6};foes.push(f);H.sfx.roar(f.p,2.2)}
  function die(f){dying.push({x:f.gx,y:f.gy||0,z:f.gz,yaw:f.yaw,sc:f.sc,ph:f.ph,rav:f.rav,t:0,l:f.type==='titan'?3.5:1.6})}
  function spit(f,dt,range){if((f.spit-=dt)>0)return;const h=H.head,y=f.sc*(f.rav?4.4:1.1),fx=Math.sin(f.yaw),fz=Math.cos(f.yaw),o=V(f.gx+fx*f.sc*(f.rav?3.2:1),(f.gy||0)+y,f.gz+fz*f.sc*(f.rav?3.2:1)),d=o.distanceTo(h);f.spit=R(3,5.5);if(d<range&&d>25){H.spit(o,d);H.sfx.screech(f.p)}}
  function update(dt,S){A.n=K.n=0;const put=(f,x,y,z,hit,d)=>{const h=f.rav?K:A,n=h.n;if(n>=N)return;h.P.set([x,y,z,f.yaw],n*4);h.Q.set([f.sc,f.ph,hit,d],n*4);h.n++},head=H.head;
   for(const f of foes){if(f.type==='beast'){f.hit=Math.max(0,f.hit-dt*5);
-    if(f.fall>0){f.fall=Math.max(0,f.fall-dt*(28+f.fall*.35));f.gy=f.fall;f.yaw+=dt*.5;f.p.set(f.gx,f.fall+f.r,f.gz);f.v.set(0,-40,0);if(f.fall===0){f.pause=1.4;H.sfx.boom(f.p,2.4);H.sfx.roar(f.p,1);for(let i=0;i<4;i++)H.dust(V(f.gx+R(-14,14),2,f.gz+R(-14,14)));H.rumble(Math.min(.8,120/(head.distanceTo(f.p)+1)))}put(f,f.gx,f.gy,f.gz,-1,0);continue}
+    if(f.fall>0){f.fall=Math.max(0,f.fall-dt*(28+f.fall*.35));f.gy=f.fall;f.yaw+=dt*.5;f.p.set(f.gx,f.fall+f.r,f.gz);f.v.set(0,-40,0);if(f.fall===0){f.pause=1.4;H.sfx.boom(f.p,2.4);H.sfx.roar(f.p,1);H.rubble(f.gx,f.gz,3,20);for(let i=0;i<4;i++)H.dust(V(f.gx+R(-14,14),2,f.gz+R(-14,14)));H.rumble(Math.min(.8,120/(head.distanceTo(f.p)+1)))}put(f,f.gx,f.gy,f.gz,-1,0);continue}
     const st=f.st,p=street.at(st,f.s),gait=f.rav?2.1:4.4;
     if((f.pause-=dt)<0){f.s+=f.sp*f.d*dt;f.ph+=dt*f.sp*gait/f.sc;if(Math.random()<dt*.05){f.pause=R(.8,2);if(head.distanceTo(f.p)<400)H.sfx.screech(f.p)}}else f.ph+=dt*.5;
     if(f.pause<0&&st.x.some(s=>Math.abs(s-f.s)<f.sp*dt*.6)&&Math.random()<.35){const o=street.turns(p[0],p[1]).filter(a=>a[0]!==st&&a[0].L>90&&a[0].w>=(f.rav?14:9));if(o.length){const a=o[Math.floor(Math.random()*o.length)];f.st=a[0];f.s=a[1];f.d=Math.random()<.5?1:-1}}

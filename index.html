@@ -32,15 +32,15 @@ small{font-size:13px;color:#93a4bf;margin-top:12px}small a{color:inherit}
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 </head><body>
 <div id="hud" hidden><div id="tl"><div id="spd"></div><div id="shl">Health <b id="hpn"></b><div class="bar"><i id="hp"></i></div><div id="gear"></div></div></div><div id="tr"><div id="sc"></div><div id="cityl">City <b id="chn"></b><div class="bar"><i id="ch"></i></div></div></div><div id="bossl" hidden><div class="bar"><i id="bh"></i></div></div><div id="toast"></div><canvas id="radar" width="320" height="320"></canvas><div id="x"></div></div>
-<div id="touch"><button id="tfly">Fly</button><button id="tfire" class="go">Fire</button></div>
+<div id="touch"><button id="tfly">Fly</button><button id="tlock">Lock</button><button id="tfire" class="go">Fire</button></div>
 <div id="menu">
 <div class="stars" id="stars" aria-hidden="true"></div>
 <h1>Chicago Night Flight</h1>
 <p id="msg">Loading the city…</p>
 <div class="row"><button id="binv" class="go" disabled>Defend Chicago</button><button id="bboss" class="go" disabled>Fight the giant</button><button id="bfly" class="alt" disabled>Just fly</button><button id="bflat" class="alt" hidden>Play on a flat screen</button></div>
-<div class="keys"><span><b>In the headset:</b> left trigger flies where you point</span><span><b>Left grip</b> boost</span><span><b>Right trigger</b> fire</span><span><b>Right stick</b> turn</span><span><b>A</b> start or stop the invasion</span><span><b>B</b> comfort shading</span><span><b>X</b> music</span></div>
-<div class="keys"><span><b>On a PC: mouse</b> look</span><span><b>W A S D</b> fly</span><span><b>Space / C</b> up, down</span><span><b>Shift</b> boost</span><span><b>Click</b> fire</span><span><b>M</b> music</span><span><b>Esc</b> menu</span></div>
+<div class="keys"><span><b>In the headset:</b> left trigger flies where you point</span><span><b>Left grip</b> boost</span><span><b>Right trigger</b> fire</span><span><b>Right grip</b> hold to lock missiles, or grab a car and throw it</span><span><b>Right stick</b> turn</span><span><b>A</b> start or stop the invasion</span><span><b>B</b> comfort shading</span><span><b>X</b> music</span></div>
+<div class="keys"><span><b>On a PC: mouse</b> look</span><span><b>W A S D</b> fly</span><span><b>Space / C</b> up, down</span><span><b>Shift</b> boost</span><span><b>Click</b> fire</span><span><b>Right click or E</b> hold to lock or grab</span><span><b>M</b> music</span><span><b>Esc</b> menu</span></div>
 <small>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Heights without map data are estimated.</small>
 </div>
-<script type="module" src="main.js?v=6"></script>
+<script type="module" src="main.js?v=7"></script>
 </body></html>

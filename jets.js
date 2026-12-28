@@ -1,6 +1,6 @@
 // Friendly fighter jets. They hunt the aliens with homing missiles, and fly patrols when it is quiet.
 import * as T from 'three';
-import {U,GLSL,SM} from './city.js?v=6';
+import {U,GLSL,SM} from './city.js?v=7';
 function jetGeo(){const p=[],c=[],tri=(a,b,d,k)=>{p.push(...a,...b,...d);c.push(k,k,k)},quad=(a,b,d,e,k)=>{tri(a,b,d,k);tri(a,d,e,k)};
  // fuselage from cross-sections: z, half width, half height, centre y
  const S=[[-9.5,.05,.05,0],[-7,.55,.45,.05],[-4.5,.95,.75,.15],[-1,1.5,.8,.1],[4,1.6,.7,.05],[7,1.35,.55,.05]],ring=([z,w,h,y])=>[[-w,y,z],[-w*.55,y+h,z],[w*.55,y+h,z],[w,y,z],[w*.6,y-h,z],[-w*.6,y-h,z]];
@@ -27,7 +27,7 @@ export function buildJets(scene,city,H){
    j.v.copy(f).multiplyScalar(war?205:165);j.p.addScaledVector(j.v,dt);if(j.p.y<30)j.p.y=30;j.bank+=(Math.max(-1.25,Math.min(1.25,side*3.2))-j.bank)*Math.min(1,dt*2.5);
    M.lookAt(j.p,a.copy(j.p).add(f),up);j.m.quaternion.setFromRotationMatrix(M);j.m.rotateZ(-j.bank);j.m.position.copy(j.p);
    if((j.trail-=dt)<0){j.trail=.07;for(const s of[-7,7])H.puff(a.set(s,0,4.6).applyQuaternion(j.m.quaternion).add(j.p),1.1,1.3,[.16,.17,.2])}
-   const d=j.p.distanceTo(H.head);if(d<230&&!j.near){j.near=true;H.sfx.jet(d)}else if(d>420)j.near=false;
+   const d=j.p.distanceTo(H.head);if(d<230&&!j.near){j.near=true;H.sfx.jet(d,j.p)}else if(d>420)j.near=false;
    j.cool-=dt;if(war&&tgt&&j.cool<0&&miss.length<24){a.copy(tgt.p).sub(j.p);const l=a.length();if(l<1100&&f.angleTo(a)<.45){j.cool=R(3.2,5.2);miss.push({p:j.p.clone().addScaledVector(up,-1.5),v:j.v.clone().multiplyScalar(1.15),tg:tgt,life:6,s:0});H.sfx.missile(j.p)}}});
   mm.count=0;for(let i=miss.length-1;i>=0;i--){const s=miss[i];s.life-=dt;const alive=foes.includes(s.tg),l0=s.v.length();if(alive){a.copy(s.tg.p).sub(s.p).normalize();b.copy(s.v).normalize();b.lerp(a,Math.min(1,dt*3.4/Math.max(b.angleTo(a),.001))).normalize();s.v.copy(b).multiplyScalar(Math.min(430,l0+260*dt))}
    a.copy(s.v).multiplyScalar(dt);const hit=alive&&H.segHit(s.p,a,s.tg.p,s.tg.r+4),wall=!hit&&s.life<5.2&&city.solidAt(s.p.x+a.x,s.p.y+a.y,s.p.z+a.z);s.p.add(a);

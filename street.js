@@ -1,7 +1,7 @@
 // Street life: people, cars that obey signals, cafes, vendors, trees, and boats on the river.
 // Everything is instanced and only the few blocks around the player are filled in.
 import * as T from 'three';
-import {U,GLSL,SM} from './city.js?v=6';
+import {U,GLSL,SM} from './city.js?v=7';
 const rng=s=>()=>{s=s*16807%2147483647;return s/2147483647};
 const C=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};
 // merge simple shapes into one mesh. kind: 0 plain, 1 takes the instance colour, 2 glows, 3/4 legs, 5/6 arms, 7 trousers colour, 8 brake light
@@ -138,5 +138,10 @@ export function buildStreet(scene,data,city,lite){
  let first=true;
  const nodes=new Map();for(const st of streets)for(const s of st.x){const p=at(st,s),k=Math.round(p[0]/9)*4096+Math.round(p[1]/9);(nodes.get(k)||nodes.set(k,[]).get(k)).push([st,s])}
  const turns=(x,z)=>{const o=[];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)o.push(...(nodes.get((Math.round(x/9)+i)*4096+Math.round(z/9)+j)||[]));return o};
+ const taken=[];Object.assign(api,{
+  pickable(o,r,f){near(o.x,o.z,Math.min(r,R),c=>{for(const p of c.props)if(p[0]==='sedan'||p[0]==='suv'||p[0]==='truck')f(p[1],p[2],{kind:p[0],yaw:p[3],color:p[4]||'#fff',take(){c.props.splice(c.props.indexOf(p),1);taken.push([c,p]);refill(lastX,lastZ)}})});
+   for(const c of cars)if(c.on){const p=at(c.st,c.s);f(p[0]-p[3]*c.o,p[1]+p[2]*c.o,{kind:c.k,yaw:Math.atan2(-p[2]*c.d,-p[3]*c.d),color:c.c||'#fff',take(){c.on=false}})}},
+  carMesh(k,c){const m=new T.InstancedMesh((P[k]||M[k]).geometry,propMat,1);m.setMatrixAt(0,m4.identity());m.setColorAt(0,col.set(c));m.frustumCulled=false;return m},
+  putBack(){if(!taken.length)return;for(const[c,p]of taken)c.props.push(p);taken.length=0;if(lastX<1e8)refill(lastX,lastZ)}});
  return Object.assign(api,{at,turns,streets,cells,cars,boats,crowd:pg,root,refill,update(dt,p,war){walkT.value+=dt*(war?2.3:1);sail(dt);const on=p.y<230;root.visible=on;if(!on){first=true;return}if(Math.hypot(p.x-lastX,p.z-lastZ)>22)refill(p.x,p.z);crowd.visible=p.y<130;if(first)for(const c of cars)c.on=false;traffic(dt,p.x,p.z,first);first=false}});
 }

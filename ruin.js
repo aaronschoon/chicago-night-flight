@@ -1,6 +1,6 @@
 // Lets towers break: the top snaps off, topples and burns; a jagged stump stays in the map until the next game.
 import * as T from 'three';
-import {U,SM} from './city.js?v=6';
+import {U,SM} from './city.js?v=7';
 const R=(a,b)=>a+Math.random()*(b-a),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export function buildRuin(scene,city,H){
  const {parts,M,tips}=city.guts;let list=null;const falls=[],fires=[],saved=[],later=[],_a=V(),_b=V(),A=new T.Matrix4(),B=new T.Matrix4();
@@ -28,7 +28,7 @@ void main(){float j=cut+9.*vn(vec2(w.x+w.z,i.x)*.16)-4.+3.*h2(floor(vec2(i.x*.5,
   for(let i=falls.length-1;i>=0;i--){const f=falls[i];if(f.st===0){f.om+=dt*(.16+Math.sin(Math.min(1.57,f.th))*.95)*Math.min(1.6,120/f.L+.45);f.th+=f.om*dt;if(f.th>.35){f.vy+=dt*26;f.y=Math.max(-(f.cut-f.t.w*.25),f.y-f.vy*dt)}
      _b.set(f.dx*Math.sin(f.th),Math.cos(f.th),f.dz*Math.sin(f.th));if(f.L>60&&Math.random()<dt*3.2)H.blast(_a.set(f.px+R(-.6,.6)*f.t.w,f.cut+f.y,f.pz+R(-.6,.6)*f.t.w).addScaledVector(_b,R(0,f.L*.9)),R(1.2,2.2));if(Math.random()<dt*40){const k=R(0,f.L*.9);H.ember(_a.set(f.px,f.cut+f.y,f.pz).addScaledVector(_b,k),f.t.w)}
      if(!f.hit&&f.L>40){_a.copy(H.head);_a.x-=f.px;_a.y-=f.cut+f.y;_a.z-=f.pz;const k=Math.max(0,Math.min(f.L,_a.dot(_b)));if(_a.addScaledVector(_b,-k).length()<f.t.w*.55+5){f.hit=true;H.hurt(35)}}
-     if(f.th>1.5){f.st=1;f.s=0;H.sfx.boom(_a.set(f.px,5,f.pz),4);if(f.chain)towers().filter(t=>{if(t.down||t.h>f.t.h*.75)return false;const x=t.x-f.px,z=t.z-f.pz,k=x*f.dx+z*f.dz;return k>10&&k<f.L&&Math.abs(x*f.dz-z*f.dx)<f.t.w*.5+8}).slice(0,2).forEach((t,j)=>later.push({t,dx:f.dx+R(-.4,.4),dz:f.dz+R(-.4,.4),d:.15+j*.35}))}}
+     if(f.th>1.5){f.st=1;f.s=0;H.sfx.boom(_a.set(f.px,5,f.pz),4);H.rubble(f.px,f.pz,5,45);if(f.chain)towers().filter(t=>{if(t.down||t.h>f.t.h*.75)return false;const x=t.x-f.px,z=t.z-f.pz,k=x*f.dx+z*f.dz;return k>10&&k<f.L&&Math.abs(x*f.dz-z*f.dx)<f.t.w*.5+8}).slice(0,2).forEach((t,j)=>later.push({t,dx:f.dx+R(-.4,.4),dz:f.dz+R(-.4,.4),d:.15+j*.35}))}}
    else{f.s+=dt;const n=Math.min(9,2+f.L/28);while(f.ex<n&&f.s>f.ex*.09){const k=(f.ex+.5)/n*f.L;H.blast(_a.set(f.px+f.dx*k,6,f.pz+f.dz*k),f.L>90?2.6:1.3);H.dust(_a);f.ex++}f.y-=dt*(4+f.s*9);if(f.s>3.2){scene.remove(f.m);f.m.geometry.dispose();f.m.material.dispose();falls.splice(i,1);continue}}
    f.m.matrix.makeTranslation(f.px,f.cut+f.y,f.pz).multiply(A.makeRotationAxis(f.ax,f.th)).multiply(B.makeTranslation(-f.px,-f.cut,-f.pz));f.m.matrixWorldNeedsUpdate=true}
   for(const f of fires)if((f.n-=dt)<0){f.n=R(.05,.16);H.fire(_a.set(f.x+R(-1,1)*f.w,f.y,f.z+R(-1,1)*f.w),f.s)}}
