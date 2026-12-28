@@ -1,6 +1,6 @@
 // The invaders: black organic ships, and the pale things they set down in the streets.
 import * as T from 'three';
-import {U,GLSL} from './city.js?v=4';
+import {U,GLSL} from './city.js?v=5';
 const rng=s=>()=>{s=s*16807%2147483647;return s/2147483647},V=(x,y,z)=>new T.Vector3(x,y,z);
 class Shape{
  constructor(){this.p=[];this.k=[];this.a=[];this.b=[];this.x=[]}
