@@ -1,6 +1,6 @@
 // Builds the static world: buildings, ground, water, roads, sky and hand-made landmarks.
 import * as T from 'three';
-import {U,LU,SM,GLSL,layers,shadows} from './light.js?v=10';
+import {U,LU,SM,GLSL,layers,shadows} from './light.js?v=11';
 export {U,GLSL,SM,LU};
 const mat=(o)=>new SM({uniforms:{t:U.t,hq:U.hq,...(o.uniforms||{})},transparent:o.blending===T.AdditiveBlending,blending:o.blending??T.NoBlending,depthTest:true,depthWrite:o.dw??false,side:o.side??T.DoubleSide,vertexShader:o.vs??`varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:'uniform float t;'+GLSL+o.fs});
 // ---------- buildings
@@ -138,7 +138,7 @@ export async function buildCity(scene,data){
    vec3 k=(ow>.5?step(.5,h1(i.w)):step(0.,sd))>.5?vec3(1.,.95,.82):vec3(1.,.13,.08);
    c+=lin(k)*car*1.5*min(1.,3./(1.+fu*.35));gl_FragColor=vec4(outc(c,w),1.);}`}));m.renderOrder=6;m.frustumCulled=false;scene.add(m)}
  // ---------- sky
- {const s=new T.Mesh(new T.SphereGeometry(500,48,32,0,Math.PI*2,0,2.3),mat({side:T.BackSide,uniforms:{fz:U.fz},vs:`varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=vec4(p.xy,p.w*.999999,p.w);}`,fs:`varying vec3 d;uniform float fz;void main(){vec3 v=normalize(d);vec3 c=sky(vec3(v.x,max(.004,v.y),v.z),0.);float s=max(0.,dot(v,sunD));c+=sunC*(.35*pow(s,900.)+.05*pow(s,60.));c=mix(c,sky(normalize(vec3(v.x,.05,v.z)),5.)*.92,smoothstep(.06,-.01,v.y)*.75);gl_FragColor=vec4(fin(c),1.);}`}));s.renderOrder=1;s.frustumCulled=false;scene.add(s)}
+ {const s=new T.Mesh(new T.SphereGeometry(500,48,32),mat({side:T.BackSide,uniforms:{fz:U.fz},vs:`varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=vec4(p.xy,p.w*.999999,p.w);}`,fs:`varying vec3 d;uniform float fz;void main(){vec3 v=normalize(d);vec3 c=sky(vec3(v.x,max(.004,v.y),v.z),0.);float s=max(0.,dot(v,sunD));c+=sunC*(.35*pow(s,900.)+.05*pow(s,60.));c=mix(c,sky(normalize(vec3(v.x,.05,v.z)),5.)*.92,smoothstep(.06,-.01,v.y)*.75);gl_FragColor=vec4(fin(c),1.);}`}));s.renderOrder=1;s.frustumCulled=false;scene.add(s)}
  // red aircraft beacons
  let tipG;{const seen=[],p=[];for(const q of tips.sort((a,b)=>b[1]-a[1]))if(!seen.some(s=>Math.hypot(s[0]-q[0],s[2]-q[2])<(q[1]>400?8:45))){seen.push(q);p.push(q[0],q[1]+1.5,q[2])}
   const g=tipG=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));

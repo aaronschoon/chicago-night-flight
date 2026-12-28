@@ -1,7 +1,7 @@
 // Orbit: Earth, the stars, the real mothership with its six defense towers, and the core the nuke has to go into.
 import * as T from 'three';
-import {U,LU,GLSL,SM} from './city.js?v=10';
-import {Shape,shipMat} from './aliens.js?v=10';
+import {U,LU,GLSL,SM} from './city.js?v=11';
+import {Shape,shipMat} from './aliens.js?v=11';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),R=(a,b)=>a+Math.random()*(b-a),ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},rng=s=>()=>{s=s*16807%2147483647;return s/2147483647};
 export const MP=V(150,760,-4300),START=V(150,860,-650);
 const CR=310,DR=345;
@@ -23,7 +23,7 @@ export function buildSpace(scene,H){
   else if(b>0.){float h=length(C-D*b)-1.;vec3 n=normalize(D*b-C);float nl=dot(n,sunD);c+=vec3(.22,.50,1.)*(exp(-h*55.)*1.3+exp(-h*14.)*.18)*smoothstep(-.25,.3,nl);}
   float s=dot(D,sunD);if(hit<.5){c+=vec3(1.,.93,.82)*(smoothstep(.99982,.99990,s)*9.+pow(max(s,0.),2600.)*2.2+pow(max(s,0.),220.)*.30+pow(max(s,0.),24.)*.05);}
   c=mix(c,mix(vec3(.02,.06,.22),vec3(.35,.55,.95),smoothstep(.7,-.4,D.y)),hz);c+=vec3(1.,.93,.85)*fl;gl_FragColor=vec4(fin(c)+(h2(gl_FragCoord.xy)-.5)*.007,1.);}`}));dome.renderOrder=-20;dome.frustumCulled=false;g.add(dome);
- for(const[k,f] of[['day','earth'],['two','earth2']])tl.load('tex/'+f+'.webp?v=10',x=>{x.anisotropy=8;x.minFilter=T.LinearMipmapLinearFilter;du[k].value=x});
+ for(const[k,f] of[['day','earth'],['two','earth2']])tl.load('tex/'+f+'.webp?v=11',x=>{x.anisotropy=8;x.minFilter=T.LinearMipmapLinearFilter;du[k].value=x});
  {const N=2600,p=new Float32Array(N*3),c=new Float32Array(N*4),d=V(),r=rng(7);for(let i=0;i<N;i++){do d.set(r()*2-1,r()*2-1,r()*2-1);while(d.lengthSq()>1||d.lengthSq()<.01);d.normalize();if(r()<.4){const a=V(.35,.62,-.7).normalize();d.addScaledVector(a,-d.dot(a)*.8).normalize()}d.multiplyScalar(29000).toArray(p,i*3);const m=r()**7,h=r();c.set([.75+.35*h,.85,1.15-.4*h,.25+m*2.2],i*4)}
   const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(p,3));q.setAttribute('c',new T.BufferAttribute(c,4));const m=new SM({uniforms:{...du,px:U.px},transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending,vertexShader:'attribute vec4 c;uniform vec3 C;uniform float t,px,hz;varying vec3 q;void main(){vec3 d=normalize(position);float b=dot(d,C),h=b*b-dot(C,C)+1.;q=c.rgb*c.a*(1.-hz)*(.85+.15*sin(t*3.+position.x));gl_Position=(h>0.&&b>0.)?vec4(2.,2.,2.,1.):projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=px*.0022*(1.+c.a);}',fragmentShader:'varying vec3 q;void main(){float l=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(q*smoothstep(1.,.0,l),1.);}'});const s=new T.Points(q,m);s.frustumCulled=false;s.renderOrder=-19;dome.add(s)}
  // ---------- drifting dust, stretched along your motion: this is what makes speed visible out here

@@ -1,23 +1,23 @@
 // The story from first page to last: comic book, the sergeant's training, four waves over Chicago, the climb to orbit, and the nuke.
 import * as T from 'three';
-import {LINES} from './lines.js?v=10';
-import {START,MP} from './space.js?v=10';
+import {LINES} from './lines.js?v=11';
+import {START,MP} from './space.js?v=11';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),R=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 // each panel: picture, centre x, centre y, width, height (the page is 3 wide and 1.9 high)
 const PAGES={medals:[[['m1',0,0,2.92,1.8]]],family:[[['f1',0,.48,2.92,.87],['f2',-.75,-.48,1.42,.87],['f3',.75,-.48,1.42,.87]]],intro:[[['c1',-.79,0,1.35,1.8],['c2',.70,0,1.5,1.8]],[['c3',-.62,0,1.7,1.8],['c4',.89,0,1.15,1.8]],[['c9',0,0,2.92,1.8]],[['c5',-.75,.48,1.42,.87],['c6',.75,.48,1.42,.87],['c7',-.75,-.48,1.42,.87],['c8',.75,-.48,1.42,.87]]],outro:[[['e1',0,.48,2.92,.87],['e2',-.75,-.48,1.42,.87],['e3',.75,-.48,1.42,.87]]]};
 export function buildStory(H){const{S,rig,cam,head,vel,foes,scene}=H,X=H.space,_a=V(),_b=V();
  const Y={sub:'',book:false,lock:false,lift:0,point:null,ring:null,step:0,steps:0,cd:0,skippable:false};
  // ---------- the sergeant's radio
- const raw={},buf={},q=[];let cur=null;for(const k in LINES)fetch('voice/'+k+'.mp3?v=10').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)raw[k]=b}).catch(()=>{});
+ const raw={},buf={},q=[];let cur=null;for(const k in LINES)fetch('voice/'+k+'.mp3?v=11').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)raw[k]=b}).catch(()=>{});
  function decode(){const ac=H.ac();if(!ac)return;for(const k in raw){const b=raw[k];delete raw[k];ac.decodeAudioData(b).then(d=>buf[k]=d).catch(()=>{})}}
  const say=(id,cb)=>q.push([id,cb]),hush=()=>{q.length=0;if(cur){try{cur.s?.stop()}catch{}cur=null}Y.sub='';H.duck(1)};
  function radio(){decode();const now=H.time();if(cur&&now>cur.end){const c=cur.cb;cur=null;Y.sub='';H.duck(1);c?.()}if(!cur&&q.length){const[id,cb]=q.shift(),ac=H.ac(),L=LINES[id];cur={id,cb,end:now+L[1]+.3};Y.sub=/^([ce]\d|f[123]|m1)/.test(id)?'':L[0];H.duck(.38);if(buf[id]&&ac){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf[id];g.gain.value=1.15;s.connect(g).connect(ac.destination);s.start();cur.s=s}}}
  // ---------- things that happen later
  const later=[],at=(s,f)=>later.push([H.time()+s,f]);
- function reset(){hush();later.length=0;Y.lock=false;Y.lift=0;Y.point=null;Y.cd=0;Y.skippable=false;if(ring.parent)scene.remove(ring);Y.ring=null;for(const f of foes.slice())if(f.body)gone(f);H.hands.extra.length=0;closeBook()}
+ function reset(){H.cut?.();hush();later.length=0;Y.lock=false;Y.lift=0;Y.point=null;Y.cd=0;Y.skippable=false;if(ring.parent)scene.remove(ring);Y.ring=null;for(const f of foes.slice())if(f.body)gone(f);H.hands.extra.length=0;closeBook()}
  // ---------- the comic book
  const book=new T.Group(),black=new T.Mesh(new T.SphereGeometry(9,24,16),new T.MeshBasicMaterial({color:0x05060c,side:T.BackSide,depthTest:false,depthWrite:false,fog:false}));black.renderOrder=30;black.frustumCulled=false;book.add(black);const tx={},panels=[],tl=new T.TextureLoader();
- for(const p of[['m0'],['m1'],...PAGES.intro.flat(),...PAGES.outro.flat(),...PAGES.family.flat()])tl.load('comic/'+p[0]+'.webp?v=10',t=>{t.anisotropy=8;tx[p[0]]=t},undefined,()=>{});
+ for(const p of[['m0'],['m1'],...PAGES.intro.flat(),...PAGES.outro.flat(),...PAGES.family.flat()])tl.load('comic/'+p[0]+'.webp?v=11',t=>{t.anisotropy=8;tx[p[0]]=t},undefined,()=>{});
  let set=null,page=0,idx=0,done=null;
  function openBook(which,f){set=PAGES[which];page=idx=0;done=f;Y.book=Y.lock=true;Y.skippable=true;H.earth(false);place();next()}
  function place(){book.removeFromParent();if(H.xr()){rig.add(book);const y=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ').y;book.position.copy(cam.position);book.rotation.set(0,y,0);book.userData.d=2.35}else{cam.add(book);book.position.set(0,0,0);book.rotation.set(0,0,0);const h=Math.tan(cam.fov*Math.PI/360);book.userData.d=Math.max(1.0/h,1.56/(h*cam.aspect))}}
@@ -67,8 +67,10 @@ export function buildStory(H){const{S,rig,cam,head,vel,foes,scene}=H,X=H.space,_
  // ---------- stage one: fighters. Stage two: towers. Then the nuke.
  const SQUAD=[[['scout',7],['manta',2],['wraith',2]],[['scout',5],['lancer',2],['wraith',3],['manta',2]]];
  function squad(L){for(const[t,n]of L)for(let i=0;i<n;i++){_a.set(R(-1,1),R(-.35,.45),R(-1.3,-.2)).normalize().multiplyScalar(R(650,1000)).add(head);H.spawn(t,_a)}H.sfx.siren()}
- function fighters(){H.toast('Stage 1: fighters','Shoot them all down',4);squad(SQUAD[0]);S.batch=1}
- function towers(){S.stage='space2';H.fanfare();H.toast('Stage 2: defense towers','Destroy all six to drop the shield',6);say('s2');say('n5');H.upgrade();for(const o of X.towers){if(!o.up)continue;foes.push({type:'tower',k:o.k,p:o.eye.clone(),v:V(),r:36,hp:36,max:36,pts:800,hit:0,cl:0,ev:0,dg:0,fire:R(1,4),vn:0,vt:0,m:o.m,ray:o.k%3===2?H.ray():null})}}
+ function fighters(){H.reveal(()=>{if(S.stage==='space1')fight()})}
+ function fight(){H.toast('Stage 1: fighters','Shoot them all down',4);squad(SQUAD[0]);S.batch=1}
+ function towers(){H.reveal(()=>{if(S.stage==='space1')guns()})}
+ function guns(){S.stage='space2';H.fanfare();H.toast('Stage 2: defense towers','Destroy all six to drop the shield',6);say('s2');say('n5');H.upgrade();for(const o of X.towers){if(!o.up)continue;foes.push({type:'tower',k:o.k,p:o.eye.clone(),v:V(),r:36,hp:36,max:36,pts:800,hit:0,cl:0,ev:0,dg:0,fire:R(1,4),vn:0,vt:0,m:o.m,ray:o.k%3===2?H.ray():null})}}
  function tower(f){X.felled(f.k);for(let i=0;i<5;i++)at(i*.12,()=>{_b.copy(f.p).add(V(R(-40,40),-i*38,R(-40,40)));H.blast(_b,2.2);H.sfx.boom(_b,4)});H.rumble(.8,250);const n=foes.filter(e=>e.type==='tower').length;H.toast(n?n+(n>1?' towers left':' tower left'):'The shield is down','',3);if(n===3)say('s2b');if(foes.filter(e=>e.type==='scout').length<5&&n)squad([['scout',2]]);if(!n)nukeStage()}
  function nukeStage(){S.stage='nuke';H.fanfare();X.open();for(const f of foes.slice())H.kill(f);foes.push({type:'reactor',p:X.coreP.clone(),v:V(),r:92,hp:1e9,max:1e9,pts:0,hit:0,cl:0,ev:0,dg:0});S.hp=100;say('s3');at(3.2,giveNuke)}
  function giveNuke(){if(S.stage!=='nuke')return;const n=X.nuke;n.visible=true;cam.getWorldDirection(_a);n.position.copy(head).addScaledVector(_a,220).add(V(0,60,0));if(!H.hands.extra.some(e=>e.m===n))H.hands.extra.push({m:n,r:5,nuke:true});H.sfx.pop(n.position);H.toast('Grab the nuke',H.xr()?'Point at it and hold the right grip. Throw it at the core':'Hold the '+(mode()===3?'Lock button':'right mouse button')+' on it, aim at the core, let go',1e9)}
@@ -93,7 +95,7 @@ export function buildStory(H){const{S,rig,cam,head,vel,foes,scene}=H,X=H.space,_
  let low=0;
  return Object.assign(Y,{say,hush,reset,train,earth,wave,cleared,boost,tower,nuke,save,start(){reset();S.stage='intro';openBook('intro',train)},
   space(){reset();S.stage='boost';H.earth(true);S.hp=100;say('b2',()=>{Y.lock=true});say('b3',()=>{Y.lift=.001})},
-  skip(){if(S.stage==='intro'){closeBook();train()}else if(S.stage==='train'){earth()}else if(S.stage==='parade')medals();else if(Y.book){const f=done;closeBook();hush();later.length=0;f?.()}},
+  skip(){if(H.showing())H.cut();else if(S.stage==='intro'){closeBook();train()}else if(S.stage==='train'){earth()}else if(S.stage==='parade')medals();else if(Y.book){const f=done;closeBook();hush();later.length=0;f?.()}},
   drone(f){H.boom(f.p,1.4);H.sfx.boom(f.p,1);S.score+=50;gone(f)},
   died(){hush();say(S.space?'sf':'wd')},home(){return S.space?(S.stage==='space1'?START:V(150,1250,-2250)):null},fell(top){hush();say(S.endless?top?'xr':'xf':'cf')},
   top(){return S.stage==='train'?'Training '+cl(Y.step+1>9?plan.length:Y.step+1,1,Y.steps)+' of '+Y.steps:S.stage==='space1'?(foes.length?'Fighters left '+foes.length:''):S.stage==='space2'?'Towers left '+foes.filter(f=>f.type==='tower').length:S.stage==='nuke'?'Throw the nuke into the core':S.stage==='run'?'Detonation in '+Math.max(0,Y.cd).toFixed(1):S.stage==='boost'?'Rocket boost':S.stage==='intro'||S.stage==='win'||S.stage==='parade'?'':null},

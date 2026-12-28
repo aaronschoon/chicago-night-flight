@@ -1,6 +1,6 @@
 // Friendly fighter jets. They hunt the aliens with homing missiles, and fly patrols when it is quiet.
 import * as T from 'three';
-import {U,GLSL,SM} from './city.js?v=10';
+import {U,GLSL,SM} from './city.js?v=11';
 function jetGeo(){const p=[],c=[],tri=(a,b,d,k)=>{p.push(...a,...b,...d);c.push(k,k,k)},quad=(a,b,d,e,k)=>{tri(a,b,d,k);tri(a,d,e,k)};
  // fuselage from cross-sections: z, half width, half height, centre y
  const S=[[-9.5,.05,.05,0],[-7,.55,.45,.05],[-4.5,.95,.75,.15],[-1,1.5,.8,.1],[4,1.6,.7,.05],[7,1.35,.55,.05]],ring=([z,w,h,y])=>[[-w,y,z],[-w*.55,y+h,z],[w*.55,y+h,z],[w,y,z],[w*.6,y-h,z],[-w*.6,y-h,z]];
