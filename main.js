@@ -1,23 +1,23 @@
-import {arm,heat,bezel} from './arms.js?v=11';
+import {arm,heat,bezel} from './arms.js?v=12';
 import * as T from 'three';
-import {buildCity,loadCity,U,GLSL,SM} from './city.js?v=11';
-import {loadLight,night,LU} from './light.js?v=11';
-import {buildStreet} from './street.js?v=11';
-import {buildJets} from './jets.js?v=11';
-import {SHIPS,shipMat,buildBeasts,HUE,droneMesh} from './aliens.js?v=11';
-import {buildRuin} from './ruin.js?v=11';
-import {buildRadar} from './radar.js?v=11';
-import {loadKaiju,buildKaiju} from './kaiju.js?v=11';
-import {buildHands} from './hands.js?v=11';
-import {exterior,airframe,loadJet,cockpit,throttle,PAINTS,paint} from './kestrel.js?v=11';
-import {buildReveal} from './reveal.js?v=11';
-import {buildSpace,START} from './space.js?v=11';
-import {buildStory} from './story.js?v=11';
-import {Score,bake} from './music.js?v=11';
+import {buildCity,loadCity,U,GLSL,SM} from './city.js?v=12';
+import {loadLight,night,LU} from './light.js?v=12';
+import {buildStreet} from './street.js?v=12';
+import {buildJets} from './jets.js?v=12';
+import {SHIPS,shipMat,buildBeasts,HUE,droneMesh} from './aliens.js?v=12';
+import {buildRuin} from './ruin.js?v=12';
+import {buildRadar} from './radar.js?v=12';
+import {loadKaiju,buildKaiju} from './kaiju.js?v=12';
+import {buildHands} from './hands.js?v=12';
+import {exterior,around,loadJet,cockpit,throttle,PAINTS,paint} from './kestrel.js?v=12';
+import {buildReveal} from './reveal.js?v=12';
+import {buildSpace,START} from './space.js?v=12';
+import {buildStory} from './story.js?v=12';
+import {Score,bake} from './music.js?v=12';
 T.ColorManagement.enabled=false;
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),R=(a,b)=>a+Math.random()*(b-a),clamp=T.MathUtils.clamp;
 $('stars').innerHTML='<svg viewBox="-10 -10 20 20"><path d="M0-10 2.9-5 8.7-5 5.8 0 8.7 5 2.9 5 0 10-2.9 5-8.7 5-5.8 0-8.7-5-2.9-5Z"/></svg>'.repeat(4);
-const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ren.outputColorSpace=T.LinearSRGBColorSpace;ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.xr.enabled=true;ren.xr.setReferenceSpaceType('local-floor');let fbs=/Quest 3/.test(navigator.userAgent)?1.1:.85;try{fbs=Math.min(fbs,+localStorage.chiScale||9)}catch{}ren.xr.setFoveation(.5);ren.xr.setFramebufferScaleFactor(fbs);document.body.prepend(ren.domElement);
+const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ren.outputColorSpace=T.LinearSRGBColorSpace;ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.xr.enabled=true;ren.xr.setReferenceSpaceType('local-floor');let fbs=/Quest 3S/.test(navigator.userAgent)?.95:/Quest 3/.test(navigator.userAgent)?1.05:.85;try{fbs=Math.min(fbs,+localStorage.chiScale||9)}catch{}ren.xr.setFoveation(.8);ren.xr.setFramebufferScaleFactor(fbs);document.body.prepend(ren.domElement);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(70,1,.3,40000),rig=new T.Group();cam.rotation.order='YXZ';rig.add(cam);scene.add(rig);
 const size=()=>{ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?84:70;cam.updateProjectionMatrix();U.px.value=innerHeight*ren.getPixelRatio()*.7};addEventListener('resize',size);size();
 const HEADSET=/OculusBrowser|Quest/.test(navigator.userAgent),HOME=V(1750,150,620),HYAW=1.13;
@@ -226,28 +226,48 @@ function hud(xr){const war=S.mode==='war'&&S.stage!=='parade',sp=S.stage==='para
   ht.needsUpdate=true}}
 // ---------- comfort shading and hit flash
 const vg=new T.Mesh(new T.SphereGeometry(1,32,24),new T.ShaderMaterial({uniforms:{s:{value:0},r:{value:0}},vertexShader:`varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec3 d;uniform float s,r;void main(){float a=acos(clamp(-normalize(d).z,-1.,1.));float k=smoothstep(.95-s*.5,1.15-s*.5,a)*step(.01,s);float h=smoothstep(.3,1.,a)*r;gl_FragColor=vec4(vec3(.9,.06,.1)*h,max(k,h*.8));}`,side:T.BackSide,transparent:true,depthTest:false,depthWrite:false}));vg.renderOrder=19;vg.frustumCulled=false;cam.add(vg);
-let rtx,rim,rmesh=null;function mountRadar(){rtx=new T.CanvasTexture(radar.C);rmesh=new T.Mesh(new T.PlaneGeometry(.62,.62),new T.MeshBasicMaterial({map:rtx,transparent:true,opacity:.92,depthTest:false,depthWrite:false}));rmesh.renderOrder=20;rmesh.position.set(0,-.50,-.86);rmesh.rotation.x=-.85;rmesh.scale.setScalar(.52);rmesh.visible=false;pit.add(rmesh);rim=bezel(.158);rim.position.copy(rmesh.position);rim.rotation.copy(rmesh.rotation);rim.visible=false;pit.add(rim);for(const o of[rmesh,rim]){o.position.multiplyScalar(.8);o.scale.multiplyScalar(.8)}}
+let rtx,rim,rmesh=null;function mountRadar(){rtx=new T.CanvasTexture(radar.C);rmesh=new T.Mesh(new T.PlaneGeometry(.62,.62),new T.MeshBasicMaterial({map:rtx,transparent:true,opacity:.92,depthTest:false,depthWrite:false}));rmesh.renderOrder=20;rmesh.position.set(0,-.70,-.80);rmesh.rotation.x=-.85;rmesh.scale.setScalar(.50);rmesh.visible=false;pit.add(rmesh);rim=bezel(.152);rim.position.copy(rmesh.position);rim.rotation.copy(rmesh.rotation);rim.visible=false;pit.add(rim);for(const o of[rmesh,rim]){o.position.multiplyScalar(.8);o.scale.multiplyScalar(.8)}}
 const pit=cockpit();pit.visible=false;rig.add(pit);let pitOK=false;
 const veil=new T.Mesh(new T.SphereGeometry(2,16,12),new T.MeshBasicMaterial({color:0xe8eef8,transparent:true,opacity:0,side:T.BackSide,depthTest:false,depthWrite:false}));veil.renderOrder=18;veil.visible=false;cam.add(veil);
 let hid=null,stay=null;function earthOn(on){if(!stay)return;if(!on&&!hid){hid=[];for(const c of scene.children)if(!stay.has(c)&&c.visible){hid.push(c);c.visible=false}}else if(on&&hid){for(const c of hid)c.visible=true;hid=null}}
-// the cockpit sits where the pilot's head is and swings round if they turn far enough
-function seat(xr,dt){if(xr){heat.value=Math.max(0,heat.value-dt*7);arm('right').userData.tick(dt,P.power);const k=arm('left'),L=ctl.left;if(k.parent!==pit){pit.add(k);k.position.set(-.235,-.46,-.50)}k.visible=S.mode!=='menu';pit.updateMatrixWorld();const tr=btn('left',0);k.userData.tick(dt,L.obj?_q2.copy(pit.quaternion).invert().multiply(L.obj.quaternion):null,L.obj?Math.max(tr?.value||0,L.sel?.3:0):0,btn('left',1)?.pressed?1:0)}else if(arm('left').parent===pit)arm('left').visible=false;arm('right').visible=!S.show;const show=S.mode!=='menu'&&!story?.book&&!S.show;pit.visible=show;if(!show){pitOK=false;return}if(!xr){pit.position.set(0,.035,0).applyEuler(cam.rotation).add(cam.position);pit.quaternion.copy(cam.quaternion);return}
- const y=_eu.setFromQuaternion(cam.quaternion,'YXZ').y;if(!pitOK){pitOK=true;pit.position.copy(cam.position);pit.rotation.set(0,y,0);return}const d=pit.position.distanceTo(cam.position);if(d>.22)pit.position.lerp(cam.position,Math.min(1,dt*(d-.22)*6));const e=(y-pit.rotation.y+9.42478)%6.28319-3.14159,k=Math.abs(e)-.9;if(k>0)pit.rotation.y+=Math.sign(e)*k*Math.min(1,dt*3)}
+// the cabin is slung round the pilot's head like a gyroscope: the nose follows where you fly, it banks into turns, and it comes round when you look far enough.
+// every part of that moves on a damped spring, so the frame around you never jumps
+const att={y:0,p:0,r:0,vy:0,vp:0,vr:0,ty:0},spring=(k,to,w,dt)=>{const v=att['v'+k],x=att[k]-to,e=Math.exp(-w*dt),t=(v+w*x)*dt;att['v'+k]=(v-w*t)*e;att[k]=to+(x+t)*e},wrap=a=>a-Math.round(a/6.2831853)*6.2831853;
+const gunD=V(0,0,-1),gunL=V(0,0,-1),gunO=V(),aimQ=new T.Quaternion(),pitW=new T.Quaternion();let shooting=0,gunOK=false;
+function seat(xr,dt){const show=S.mode!=='menu'&&!story?.book&&!S.show;pit.visible=show;heat.value=Math.max(0,heat.value-dt*7);if(!show){pitOK=false;return}
+ const g=_eu.setFromQuaternion(cam.quaternion,'YXZ'),gy=g.y,gp=g.x;_a.copy(vel).applyQuaternion(_q2.copy(rig.quaternion).invert()).applyAxisAngle(_e.set(0,1,0),-att.y);const side=clamp(_a.x/230,-1,1),sl=vel.length(),climb=sl>1?Math.asin(clamp(vel.y/sl,-1,1))*Math.min(1,sl/60):0;
+ if(!pitOK){pitOK=true;att.y=att.ty=gy;att.p=xr?0:gp;att.r=att.vy=att.vp=att.vr=0;pit.position.copy(cam.position)}
+ if(xr){const e=wrap(gy-att.ty),k=Math.abs(e)-.55;if(k>0)att.ty+=Math.sign(e)*k;spring('y',att.ty,4.5,dt);spring('p',clamp(climb*.75,-.95,.7),3.4,dt);spring('r',-side*.30,3,dt)}
+ else{att.ty+=wrap(gy-att.ty);const sp=22;spring('y',att.ty,sp,dt);spring('p',gp,sp,dt);spring('r',-side*.16,4,dt);att.y=att.ty+clamp(att.y-att.ty,-.10,.10);att.p=gp+clamp(att.p-gp,-.08,.08)}
+ pit.rotation.set(att.p,att.y,att.r,'YXZ');
+ // the seat goes where the head goes, gently, and only once you lean out of the middle
+ if(xr){const d=pit.position.distanceTo(cam.position);if(d>.10)pit.position.lerp(cam.position,1-Math.exp(-dt*2.5*Math.min(1,(d-.10)*8)))}else pit.position.set(0,.035,0).applyQuaternion(pit.quaternion).add(cam.position);
+ pit.updateMatrixWorld();_q2.copy(pit.quaternion).invert();
+ for(const[h,s]of[['left',-1],['right',1]]){const k=arm(h);if(k.parent!==pit){pit.add(k);k.position.set(s*.235,-.46,-.50)}k.visible=xr;if(!xr)continue;const L=ctl[h],tr=btn(h,0);k.userData.tick(dt,L.obj?_q.copy(_q2).multiply(L.obj.quaternion):null,L.obj?Math.max(tr?.value||0,L.sel?.3:0):0,h==='left'&&btn(h,1)?.pressed?1:0,P.power)}
+ // swing the cannon to where it is aimed
+ gunL.copy(gunD).applyQuaternion(pit.getWorldQuaternion(pitW).invert());const G=around_.userData.gun;G.userData.tick(dt,gunL,time-shooting<.15,P.power,P.spread);
+ aim.visible=xr&&S.mode==='war'&&!respawn&&!story.lock;if(aim.visible){const t=assist(gunO,gunD);aim.position.copy(gunO).addScaledVector(t||gunD,260);aim.material.uniforms.k.value+=((t?1:0)-aim.material.uniforms.k.value)*Math.min(1,dt*18)}}
+// where the cannon points. In the headset it follows the right hand, with the tremble taken out; on a PC it follows the view
+function pointGun(xr,dt){if(xr){const o=ctl.right.obj;if(o){o.getWorldQuaternion(_q);if(!gunOK){gunOK=true;aimQ.copy(_q)}const a=aimQ.angleTo(_q);aimQ.slerp(_q,1-Math.exp(-dt*(14+a*90)));gunD.set(0,0,-1).applyQuaternion(aimQ)}else gunD.set(0,0,-1).applyQuaternion(camQ)}else gunD.set(0,0,-1).applyQuaternion(camQ);if(pitOK&&around_)around_.userData.gun.userData.muzzle.getWorldPosition(gunO);else gunO.copy(head).addScaledVector(gunD,3)}
+let around_=null;
+// a gunsight floating out where the shots will go; it closes and turns red on a target
+const aim=new T.Mesh(new T.PlaneGeometry(1,1),add('varying vec2 q;void main(){q=uv*2.-1.;vec4 e=viewMatrix*modelMatrix*vec4(0.,0.,0.,1.);e.xy+=position.xy*-e.z*.085;gl_Position=projectionMatrix*e;}','uniform float k;varying vec2 q;void main(){float r=length(q),a=atan(q.y,q.x),R=mix(.80,.56,k),w=.05;float o=smoothstep(w,w*.4,abs(r-R))*step(.30,abs(sin(a*2.+t*k*1.5)))+smoothstep(.085,.05,r);float s=smoothstep(.05,.02,min(abs(q.x),abs(q.y)))*step(R+.04,r)*step(r,R+.18);vec3 c=mix(vec3(.35,.95,1.),vec3(1.,.22,.14),k);gl_FragColor=vec4(c,clamp(o+s,0.,1.)*.95);}',{dt:false,b:T.NormalBlending,u:{k:{value:0}}}));aim.frustumCulled=false;aim.renderOrder=9.6;aim.visible=false;scene.add(aim);
 const _eu=new T.Euler(),_q2=new T.Quaternion();
 const arrow=new T.Mesh(new T.ConeGeometry(.018,.07,4).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:0xff5566,depthTest:false,transparent:true}));arrow.renderOrder=21;arrow.visible=false;arrow.position.set(0,-.3,-1);cam.add(arrow);
 // ---------- controllers
 const ctl={left:{sel:false},right:{sel:false}};
 for(let i=0;i<2;i++){const c=ren.xr.getController(i);rig.add(c);let hand;
- c.addEventListener('connected',e=>{hand=e.data.handedness;if(hand==='none')hand=i?'left':'right';ctl[hand]={sel:false,obj:c,src:e.data,ax:false,bx:false,st:false};c.clear();if(hand==='right')c.add(arm(hand))});
+ c.addEventListener('connected',e=>{hand=e.data.handedness;if(hand==='none')hand=i?'left':'right';ctl[hand]={sel:false,obj:c,src:e.data,ax:false,bx:false,st:false};c.clear()});
  c.addEventListener('disconnected',()=>{if(hand)ctl[hand]={sel:false};c.clear()});
  c.addEventListener('selectstart',()=>{if(hand)ctl[hand].sel=true;audio()});c.addEventListener('selectend',()=>{if(hand)ctl[hand].sel=false})}
 const pulse=(h,a,ms)=>{try{ctl[h].src?.gamepad?.hapticActuators?.[0]?.pulse(a,ms)}catch{}};
 const btn=(h,i)=>ctl[h].src?.gamepad?.buttons?.[i];
 function turn(a){cam.getWorldPosition(head);rig.position.sub(head).applyAxisAngle(V(0,1,0),a).add(head);rig.rotation.y+=a}
 let cool=0;
-function fire(o,d){if(cool>0)return;cool=[.13,.095,.068][P.rapid];let best=.045,tg=null;const test=(f,r)=>{_a.subVectors(f.p,o);if(f.n&&f.n.dot&&f.n.dot(_a)>_a.length()*.25)return;const l=_a.length();if(l>1100)return;const an=_a.addScaledVector(f.v,l/950).normalize().angleTo(d);if(an<best+r/l){best=an;tg=_c.copy(_a).clone()}};for(const f of foes)if(f.type!=='mother'&&f.cl!==1)test(f,f.r);for(const b of bl)if(b.on&&b.kind==='seek')test(b,4);
- const m=tg||d,k='g'+P.power;o=o.clone().addScaledVector(d,9);shoot(o,m,950,k);if(P.spread){_e.set(-m.z,0,m.x).normalize();for(let i=1;i<=P.spread;i++)for(const s of[-1,1])shoot(o,_b.copy(m).addScaledVector(_e,s*i*.028).normalize(),950,k)}
+function fire(o,d){if(cool>0)return;cool=[.13,.095,.068][P.rapid];shooting=time;const m=assist(o,d)||d,k='g'+P.power;o=o.clone().addScaledVector(d,7);shoot(o,m,950,k);if(P.spread){_e.set(-m.z,0,m.x).normalize();for(let i=1;i<=P.spread;i++)for(const s of[-1,1])shoot(o,_b.copy(m).addScaledVector(_e,s*i*.028).normalize(),950,k)}
  heat.value=1;sfx.zap();pulse('right',.35,30)}
+// a little help: the direction to lead the nearest thing you are almost pointing at
+function assist(o,d){let best=.045,tg=null;const test=(f,r)=>{_a.subVectors(f.p,o);if(f.n&&f.n.dot&&f.n.dot(_a)>_a.length()*.25)return;const l=_a.length();if(l>1100)return;const an=_a.addScaledVector(f.v,l/950).normalize().angleTo(d);if(an<best+r/l){best=an;tg=_c.copy(_a).clone()}};for(const f of foes)if(f.type!=='mother'&&f.cl!==1)test(f,f.r);for(const b of bl)if(b.on&&b.kind==='seek')test(b,4);return tg}
 // ---------- PC input
 const cv=ren.domElement;let drag=false,firing=false,tfly=false;
 const playing=()=>S.mode!=='menu'&&$('menu').hidden;
@@ -276,7 +296,7 @@ $('bend').onclick=()=>vrOK?enterVR(startEndless):go(startEndless);
 const resume=()=>S.mode==='free'||(S.mode==='war'&&!S.over)?null:startFree;
 $('binv').onclick=()=>vrOK?enterVR(startStory):go(startStory);$('bcont').onclick=()=>vrOK?enterVR(proceed):go(proceed);$('bfly').onclick=()=>vrOK?enterVR(resume()):go(resume());$('bflat').onclick=()=>go(startStory);
 async function enterVR(f){pick=f;wear();audio();$('msg').textContent='Starting VR. If the headset asks for permission, choose Allow.';try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']});await ren.xr.setSession(s)}catch(e){$('msg').textContent='VR could not start ('+e.name+': '+e.message+'). Close other VR apps, reload this page and try again.'}}
-ren.xr.addEventListener('sessionstart',()=>{cam.rotation.set(0,0,0);rig.rotation.y=look.yaw;if(S.mode==='menu')rig.position.copy(HOME);vel.set(0,0,0);pitOK=false;if(pick){const f=pick;pick=null;setTimeout(()=>{f();if(S.mode==='free')toast('Hold the left trigger to fly','Point where you want to go. Press A to start the mission',9)},350)}$('menu').hidden=true;$('hud').hidden=true;if(city)city.mirror.visible=false});
+ren.xr.addEventListener('sessionstart',()=>{cam.rotation.set(0,0,0);rig.rotation.y=look.yaw;if(S.mode==='menu')rig.position.copy(HOME);vel.set(0,0,0);pitOK=flyOK=gunOK=false;{const s=ren.xr.getSession();if(s?.updateTargetFrameRate&&[...(s.supportedFrameRates||[])].includes(72)){s72=true;s.updateTargetFrameRate(72).catch(()=>{})}}if(pick){const f=pick;pick=null;setTimeout(()=>{f();if(S.mode==='free')toast('Hold the left trigger to fly','Point where you want to go. Press A to start the mission',9)},350)}$('menu').hidden=true;$('hud').hidden=true;if(city)city.mirror.visible=false});
 ren.xr.addEventListener('sessionend',()=>{look.yaw=rig.rotation.y;cam.position.set(0,0,0);slow=0;size();menu()});
 // ---------- storm for the last fight
 const NR=1100,rnG=new T.BufferGeometry();{const p=new Float32Array(NR*6);for(let i=0;i<NR;i++){const x=Math.random(),y=Math.random(),z=Math.random();p.set([x,y,z,x,y,z],i*6)}rnG.setAttribute('position',new T.BufferAttribute(p,3));const e=new Float32Array(NR*2);for(let i=0;i<NR;i++)e[i*2+1]=1;rnG.setAttribute('e',new T.BufferAttribute(e,1))}
@@ -289,30 +309,30 @@ const M1=fm({a:{value:null},p:{value:new T.Vector2()}},'uniform sampler2D a;unif
 function present(){if(ren.xr.isPresenting||!bloomOn||story?.book)return ren.render(scene,cam);const s=ren.getDrawingBufferSize(new T.Vector2());if(!rts||rts[0].width!==s.x||rts[0].height!==s.y){rts?.forEach(r=>r.dispose());const o={type:T.HalfFloatType,depthBuffer:false};rts=[new T.WebGLRenderTarget(s.x,s.y,{type:T.HalfFloatType,samples:4})];for(const d of[4,4,12,12])rts.push(new T.WebGLRenderTarget(Math.ceil(s.x/d),Math.ceil(s.y/d),o))}
  const pass=(m,a,to,x,y)=>{m.uniforms.a.value=a.texture;m.uniforms.p?.value.set(x,y);FQ.material=m;ren.setRenderTarget(to);ren.render(FQ,FC)},[A,b,c,d,e]=rts;ren.setRenderTarget(A);ren.render(scene,cam);pass(M1,A,b,1/s.x,1/s.y);pass(M2,b,c,1/b.width,0);pass(M2,c,b,0,1/b.height);pass(M2,b,d,1.5/d.width,0);pass(M2,d,e,0,1.5/d.height);M3.uniforms.b.value=b.texture;M3.uniforms.c.value=e.texture;pass(M3,A,null,0,0)}
 // ---------- frame
-const want=V(),fw=V(),camQ=new T.Quaternion(),np=V();
+const want=V(),go_=V(),flyQ=new T.Quaternion();let flyOK=false,boostK=0;const fw=V(),camQ=new T.Quaternion(),np=V();
 function free(x,y,z){return!city.solidAt(x,y,z,2)}
 function frame(_,xf){const dt=Math.min(clock.getDelta(),.05),xr=ren.xr.isPresenting,paused=!xr&&!$('menu').hidden;
  if(!paused||S.mode==='menu'){time+=dt;U.t.value=time}
  if(!jets||!giant||!story)return;
  cool-=dt;want.set(0,0,0);let max=95;
  if(S.mode==='menu'&&!xr){look.yaw=HYAW+Math.sin(time*.05)*.12;rig.position.copy(HOME).add(_a.set(-time*4%600,0,-time*2%300));if(plane){_a.set(7.5+Math.sin(time*.4)*1.5,-1.5+Math.sin(time*.63)*.7,-27).applyEuler(cam.rotation).add(rig.position);plane.position.copy(_a);reveal.idle();plane.rotation.set(.10+Math.sin(time*.5)*.04,look.yaw-.62,Math.sin(time*.4)*.16-.12,'YXZ')}}if(plane&&!S.show)plane.visible=S.mode==='menu'&&!xr;
- if(xr){const L=ctl.left,Rr=ctl.right;rig.updateMatrixWorld();cam.getWorldPosition(head);cam.getWorldQuaternion(camQ);
+ if(xr){const L=ctl.left,Rr=ctl.right;rig.updateMatrixWorld();ren.xr.updateCamera(cam);cam.getWorldPosition(head);cam.getWorldQuaternion(camQ);pointGun(true,dt);
   const tl=btn('left',0),pw=tl?Math.max(tl.value,L.sel?.3:0):L.sel?1:0;
-  if(L.obj&&pw>.05){fw.set(0,0,-1).applyQuaternion(L.obj.getWorldQuaternion(_q));if(btn('left',1)?.pressed)max=S.space?460:230;else if(S.space)max=170;want.addScaledVector(fw,pw*max)}
+  if(L.obj){L.obj.getWorldQuaternion(_q);const a=flyQ.angleTo(_q);flyQ.slerp(_q,flyOK?1-Math.exp(-dt*(9+a*14)):1);flyOK=true}boostK+=((btn('left',1)?.pressed&&pw>.05?1:0)-boostK)*(1-Math.exp(-dt*3.5));if(L.obj&&pw>.05){fw.set(0,0,-1).applyQuaternion(flyQ);const g=(pw-.05)/.95;max=S.space?170+290*boostK:95+135*boostK;want.addScaledVector(fw,g*(.35+.65*g)*max)}
   const ax=L.src?.gamepad?.axes;if(ax&&(Math.abs(ax[2])>.15||Math.abs(ax[3])>.15))want.add(_a.set(ax[2],0,ax[3]).multiplyScalar(45).applyQuaternion(camQ));
-  if(Rr.obj&&(Rr.sel||btn('right',0)?.pressed)&&!respawn&&!story.lock){Rr.obj.getWorldPosition(np);fw.set(0,0,-1).applyQuaternion(Rr.obj.getWorldQuaternion(_q));fire(np.clone().addScaledVector(fw,1),fw.clone())}
+  if(Rr.obj&&(Rr.sel||btn('right',0)?.pressed)&&!respawn&&!story.lock)fire(gunO,gunD)
   const rx=Rr.src?.gamepad?.axes?.[2]||0;if(Math.abs(rx)>.6){if(!Rr.st){Rr.st=true;turn(-Math.sign(rx)*Math.PI/6)}}else if(Math.abs(rx)<.3)Rr.st=false;
   const A=!!btn('right',4)?.pressed,B=!!btn('right',5)?.pressed;if(A&&!Rr.ax){if(story.skippable)story.skip();else if(S.mode==='free')startStory();else if(S.over)retry()}if(B&&!Rr.bx){S.vig=!S.vig;toast('Comfort shading '+(S.vig?'on':'off'),'',2)}Rr.ax=A;Rr.bx=B;const X=!!btn('left',4)?.pressed;if(X&&!L.ax)music();L.ax=X}
- else{rig.rotation.y=0;cam.rotation.set(look.pitch,look.yaw,0);cam.updateMatrixWorld();cam.getWorldPosition(head);cam.getWorldQuaternion(camQ);
+ else{rig.rotation.y=0;cam.rotation.set(look.pitch,look.yaw,0);cam.updateMatrixWorld();cam.getWorldPosition(head);cam.getWorldQuaternion(camQ);pointGun(false,dt);
   if(!paused){const k=c=>keys[c]?1:0;want.set(k('KeyD')+k('ArrowRight')-k('KeyA')-k('ArrowLeft'),0,k('KeyS')+k('ArrowDown')-k('KeyW')-k('ArrowUp')-(tfly?1:0));if(want.lengthSq())want.normalize();want.applyQuaternion(camQ);want.y+=k('Space')-k('KeyC');max=(k('ShiftLeft')||k('ShiftRight')?230:95)*(S.space?1.95:1);want.multiplyScalar(max);
-   if(firing&&!respawn&&!story.lock){fw.set(0,0,-1).applyQuaternion(camQ);np.set(cool*0+(shot++%2?1.2:-1.2),-.9,-2).applyQuaternion(camQ).add(head);fire(np.clone(),fw.clone())}}}
+   if(firing&&!respawn&&!story.lock)fire(gunO,gunD)}}
  if(!paused&&S.mode!=='menu'){
   if(story.lock)want.set(0,0,0);if(respawn){want.set(0,0,0);if(time>respawn){respawn=0;S.hp=100;const h=story.home()||HOME;rig.position.add(_a.copy(h).sub(head));vel.set(0,0,0);head.copy(h)}}
-  vel.lerp(want,1-Math.exp(-dt*(want.lengthSq()>1?2.2:2.8)));
+  go_.lerp(want,1-Math.exp(-dt*7));if(story.lock||respawn)go_.set(0,0,0);vel.lerp(go_,1-Math.exp(-dt*(want.lengthSq()>1?3:3.4)));
   // move with sliding along walls
-  if(!story.lift&&!story.book){const n=Math.max(1,Math.ceil(vel.length()*dt/1.5));for(let i=0;i<n;i++){const s=dt/n;for(const ax of['x','z','y']){np.copy(head);np[ax]+=vel[ax]*s;if(free(np.x,np.y,np.z)){rig.position[ax]+=vel[ax]*s;head[ax]=np[ax]}else if(!free(head.x,head.y,head.z)){rig.position.y+=40*s;head.y+=40*s}else vel[ax]*=.2}}
+  if(!story.lift&&!story.book){const n=Math.max(1,Math.ceil(vel.length()*dt/1.5));for(let i=0;i<n;i++){const s=dt/n;for(const ax of['x','z','y']){np.copy(head);np[ax]+=vel[ax]*s;if(free(np.x,np.y,np.z)){rig.position[ax]+=vel[ax]*s;head[ax]=np[ax]}else if(!free(head.x,head.y,head.z)){rig.position.y+=40*s;head.y+=40*s}else{vel[ax]*=.2**(1/n);go_[ax]*=.5}}}
   const far=Math.hypot(head.x,head.z);if(far>7000&&!S.space){const k=(far-7000)/far;rig.position.x-=head.x*k;rig.position.z-=head.z*k}if(S.space){_a.subVectors(head,_b.set(150,760,-2300));const l=_a.length();if(l>6500){_a.multiplyScalar((l-6500)/l);rig.position.sub(_a);head.sub(_a)}}else if(head.y>1500)rig.position.y-=head.y-1500;}
-  {const o=ctl.right.obj;let gr=false,lc=null;if(xr){if(o){o.getWorldPosition(hO);hD.set(0,0,-1).applyQuaternion(o.getWorldQuaternion(_q));lc=o.position;gr=!!btn('right',1)?.pressed}else{hO.copy(head);hD.set(0,0,-1).applyQuaternion(camQ)}}else{hO.set(1.4,-1.1,-1.5).applyQuaternion(camQ).add(head);hD.set(0,0,-1).applyQuaternion(camQ);gr=gripT||!!keys.KeyE}hands.update(dt,hO,hD,lc,gr,!respawn&&S.mode==='war'&&!S.over&&!story.lock)}story.update(dt);reveal.update(dt);aliens(dt);takeUps(dt);if(S.hp<100&&S.hp>0&&time-S.hurt>6)S.hp=Math.min(100,S.hp+dt*7);
+  {const o=ctl.right.obj;let gr=false,lc=null;hD.copy(gunD);if(xr){hO.set(1.5,-1.1,-2.4).applyQuaternion(pit.getWorldQuaternion(_q)).add(head);if(o){lc=o.position;gr=!!btn('right',1)?.pressed}}else{hO.set(1.4,-1.1,-1.5).applyQuaternion(camQ).add(head);gr=gripT||!!keys.KeyE}hands.update(dt,hO,hD,lc,gr,!respawn&&S.mode==='war'&&!S.over&&!story.lock)}story.update(dt);reveal.update(dt);aliens(dt);takeUps(dt);if(S.hp<100&&S.hp>0&&time-S.hurt>6)S.hp=Math.min(100,S.hp+dt*7);
   if(rings.visible)for(const g of rings.children){const d=g.position.distanceTo(head);g.lookAt(head);g.userData.m.material.color.setHex(S.found.has(g.userData.i)?0x3d6b80:0x8fd0ee);if(d<24&&!S.found.has(g.userData.i)){S.found.add(g.userData.i);const l=LM[g.userData.i];sfx.ring();toast(l[0],l[1],6);if(S.found.size===LM.length)setTimeout(()=>toast('You found them all','Now defend them: start the invasion'),6000)}}
  }
  if(wind){const s=paused?0:vel.length();wind.g.gain.value+=((s/230)*.22+.012-wind.g.gain.value)*.08;wind.f.frequency.value=220+s*5}
@@ -320,7 +340,7 @@ function frame(_,xf){const dt=Math.min(clock.getDelta(),.05),xr=ren.xr.isPresent
  if((!paused||S.mode==='menu')&&!hid){street.update(dt,head,S.mode==='war'&&S.wave>0&&!S.over);if(S.mode!=='menu'){jets.update(dt,foes,S.mode==='war'&&S.wave>0&&!S.over);beasts.update(dt,S);giant.update(dt,!S.over&&!respawn&&S.mode==='war');ruin.update(dt)}}
  if(S.mode!=='menu'&&time>rt){rt=time+.09;cam.getWorldDirection(fw);radar.draw(head,Math.atan2(fw.x,-fw.z)*-1,foes,jets.jets,{t:time,mother,space:S.space,goal:story.point,ups:ups.map(u=>u.g.position),boss:giant.S.active?giant.pos:null,marks:rings.visible?rings.children.filter(g=>!S.found.has(g.userData.i)).map(g=>g.position):null});if(xr)rtx.needsUpdate=true;else{const c=$('radar').getContext('2d');c.clearRect(0,0,320,320);c.drawImage(radar.C,0,0)}}
  S.flash=Math.max(0,S.flash-dt*2.2);
- const vs=xr&&S.vig?clamp(vel.length()/230,0,1)*.75:0;vg.material.uniforms.s.value+=(vs-vg.material.uniforms.s.value)*.1;vg.material.uniforms.r.value=S.flash*.7+(S.mode==='war'&&S.hp<30?.18+.1*Math.sin(time*6):0);vg.visible=vg.material.uniforms.s.value>.01||vg.material.uniforms.r.value>.01;
+ const vs=xr&&S.vig?clamp(vel.length()/230,0,1)*.32:0;vg.material.uniforms.s.value+=(vs-vg.material.uniforms.s.value)*.1;vg.material.uniforms.r.value=S.flash*.7+(S.mode==='war'&&S.hp<30?.18+.1*Math.sin(time*6):0);vg.visible=vg.material.uniforms.s.value>.01||vg.material.uniforms.r.value>.01;
  // arrow to the nearest threat, and the VR panel
  let nf=null,nd=1e9;for(const f of foes){if(f.type==='mother')continue;const d=f.p.distanceTo(head)*(f.type==='weak'?.05:f.type==='bomber'?.5:1);if(d<nd){nd=d;nf=f}}
  const ap=story.point||nf?.p;arrow.visible=!!ap&&(xr||!paused)&&!story.book&&!S.show;if(ap)arrow.lookAt(ap);arrow.material.color.setHex(story.point?0x4dff9a:0xff5566);
@@ -328,18 +348,18 @@ function frame(_,xf){const dt=Math.min(clock.getDelta(),.05),xr=ren.xr.isPresent
  if(xr&&(street.q>.3||U.hq.value>.03)){lag=clamp(lag+(dt>.019?dt:-dt*.5),0,3);if(lag>2){lag=0;const h=U.hq.value;const ss=ren.xr.getSession();if(ren.xr.getFoveation()<1)ren.xr.setFoveation(1);else if(ss?.frameRate>73&&ss.updateTargetFrameRate&&!s72){s72=true;ss.updateTargetFrameRate(72).catch(()=>{})}else if(h===1){U.hq.value=.45;try{localStorage.chiScale=Math.max(.7,fbs-.12)}catch{}}else if(street.q>.6){street.q*=.65;street.refill(head.x,head.z)}else if(h>.03){U.hq.value=.02;try{localStorage.chiScale=Math.max(.7,fbs-.24)}catch{}}else{street.q*=.65;street.refill(head.x,head.z)}}}
  if(city.mirror.visible){slow=clamp(slow+(dt>.024?dt:-dt),0,3);if(slow>2.5){slow=0;city.mirror.visible=false}}else if(!xr&&bloomOn){slow=clamp(slow+(dt>.036?dt:-dt),0,4);if(slow>3.5)bloomOn=false}
  if(ac&&ac.state==='running')ears();storm(dt);if(shd&&!hid){shd=false;city.shadow(ren)}hud(xr);if(!hid)city.anim(time);present()}
-const hO=V(),hD=V();let shd=true,shot=0,slow=0,lag=0,s72=false,rt=0;const clock=new T.Clock();
+const hO=V(),hD=V();let shd=true,slow=0,lag=0,s72=false,rt=0;const clock=new T.Clock();
 if(window.__noauto!==true)ren.setAnimationLoop(frame);
-window.G={get reveal(){return reveal},startEndless,record,board,get diff(){return diff},set diff(v){diff=v},spawn,shoot,blast,boom,get hands(){return hands},get mas(){return mas},sfx,emit,U,LU,night,P,ups,upgrade,get beasts(){return beasts},get bloom(){return bloomOn},set bloom(v){bloomOn=v;slow=-1e9},present,get spots(){return spots},landing,get street(){return street},get jets(){return jets},get score(){return score},get ac(){return ac},S,rig,cam,look,vel,foes,head,ren,scene,keys,frame,startInvasion,startFree,startStory,startSpace,proceed,retry,get story(){return story},get space(){return space},get plane(){return plane},get pit(){return pit},earthOn,hp,aliens,get giant(){return giant},get ruin(){return ruin},get radar(){return radar},hurt,killFoe,wave,bl,ctl,get city(){return city},get time(){return time}};
+window.G={get gun(){return around_?.userData.gun},gunD,gunO,att,aim,arm,get reveal(){return reveal},startEndless,record,board,get diff(){return diff},set diff(v){diff=v},spawn,shoot,blast,boom,get hands(){return hands},get mas(){return mas},sfx,emit,U,LU,night,P,ups,upgrade,get beasts(){return beasts},get bloom(){return bloomOn},set bloom(v){bloomOn=v;slow=-1e9},present,get spots(){return spots},landing,get street(){return street},get jets(){return jets},get score(){return score},get ac(){return ac},S,rig,cam,look,vel,foes,head,ren,scene,keys,frame,startInvasion,startFree,startStory,startSpace,proceed,retry,get story(){return story},get space(){return space},get plane(){return plane},get pit(){return pit},earthOn,hp,aliens,get giant(){return giant},get ruin(){return ruin},get radar(){return radar},hurt,killFoe,wave,bl,ctl,get city(){return city},get time(){return time}};
 function seatAt(p,y){vel.set(0,0,0);if(ren.xr.isPresenting){const c=_eu.setFromQuaternion(cam.quaternion,'YXZ').y;rig.rotation.y=y-c;pitOK=false}else{look.yaw=y;look.pitch=0}rig.updateMatrixWorld(true);cam.getWorldPosition(head);rig.position.add(_a.copy(p).sub(head));head.copy(p)}
 // ---------- load
 try{const [r]=await Promise.all([fetch('city.json?v=4'),loadLight(),loadCity(),loadJet()]);if(!r.ok)throw Error('city.json '+r.status);const data=await r.json();await document.fonts?.load?.('900 40px "Big Shoulders Display"').catch(()=>{});
  city=await buildCity(scene,data);mkRings();street=buildStreet(scene,data,city,HEADSET);const kd=await loadKaiju();beasts=buildBeasts(scene,street,city,foes,{head,sfx,rumble:a=>{pulse('left',a,150);pulse('right',a,150)},spit:(o,d)=>{_b.copy(head).addScaledVector(vel,d/120*.7).sub(o).normalize();shoot(o,_b,120,'spit');burst(o,14,14,5,.5,[.5,1,.2])},hurt:n=>hurt(n),dust:(p,w,s)=>dust(p,w,s),rubble:(x,z,n,s)=>hands.rubble(x,z,n,s),wreck:p=>{boom(p,.35);sfx.boom(p,.5)}},kd);ruin=buildRuin(scene,city,{rubble:(x,z,n,s)=>hands?.rubble(x,z,n,s),shadow:()=>{shd=true},head,sfx,hurt:n=>hurt(n),dust:p=>dust(p),blast,ember:(p,w)=>burst(p,2,w*.5,9,1.6,[1,.42,.1]),fire:(p,s)=>{burst(p,1,9,16*s+5,2.2,[1,.36,.08]);if(Math.random()<.35)fume(p,1,7,34*s+8,7,.7)}});giant=buildKaiju(scene,kd,city,ruin,foes,{head,vel,sfx,hurt:n=>hurt(n),dust:p=>dust(p),splash:p=>burst(p,40,70,16,2,[.22,.30,.38]),blast,trail:p=>burst(p,2,8,16,1,[1,.45,.12]),city:n=>{if(!S.over)S.city-=n},warn:()=>{sfx.warn();pulse('left',.5,250);pulse('right',.5,250)},rumble:a=>{if(a>.05){pulse('left',a,120);pulse('right',a,120)}},push:v=>vel.add(v),won});radar=buildRadar(data);mountRadar();hands=buildHands(scene,street,city,foes,{nuke:h=>story.nuke(h),grav:()=>S.space?0:9,head,rig,P,sfx,add,pulse,segHit,blast,damage:(f,n,h)=>{const a=foes.includes(f)&&f.type!=='drone';damage(f,n,h);if(a&&!foes.includes(f))S.run.thrown++},dust:p=>dust(p,false,.3),now:()=>time,gaze:()=>cam.getWorldDirection(fw),blocked:(p,d)=>giant.S.active&&giant.blocks(p,d),trail:p=>burst(p,2,5,7,.7,[1,.6,.25]),launch:(o,d,f)=>{shoot(o,d,130,'mis',f);sfx.launch(o);pulse('right',.6,50)}});for(const k of['solidAt','topAt','inWater']){const f=city[k];city[k]=(...a)=>S.space?k==='solidAt'?space.solid(...a):k==='topAt'?-1e9:false:f(...a)}jets=buildJets(scene,city,{head,sfx,segHit,puff:(p,s,l,c)=>burst(p,1,1.5,s,l,c),pop:p=>burst(p,26,40,6,.7,[1,.6,.25]),damage:(f,n)=>{f.hit=1;if(f.type==='weak'||f.type==='sentry'&&!f.open)return;f.hp-=n;if(f.hp<=0&&foes.includes(f))killFoe(f,'jet')}}); bake();
- stay=new Set([rig,parts,smoke,bolts,marks,...hands.pts]);space=buildSpace(scene,{head,add});for(const o of[space.g,space.dustMesh,space.nuke])stay.add(o);plane=exterior();plane.visible=false;scene.add(plane);stay.add(plane);{const m=airframe(true);m.name='hull';m.scale.setScalar(1.15);m.position.set(0,-1.62,2.6);m.frustumCulled=false;pit.add(m)}
+ stay=new Set([rig,parts,smoke,bolts,marks,...hands.pts]);space=buildSpace(scene,{head,add});for(const o of[space.g,space.dustMesh,space.nuke])stay.add(o);plane=exterior();plane.visible=false;scene.add(plane);stay.add(plane);around_=around();pit.add(around_);stay.add(aim);
  story=buildStory({S,P,rig,cam,head,vel,foes,scene,space,hands,city,sfx,burst,boom,blast,toast,upgrade,night,throttle,spawn,drop,kill:killFoe,die,earth:earthOn,ac:()=>ac,time:()=>time,xr:()=>ren.xr.isPresenting,duck:v=>score?.duck(v),jets:n=>jets.call(n),escort:y=>jets.escort(y),peel:()=>jets.brk(),fanfare:()=>score?.fanfare(),free:startFree,drone:()=>droneMesh(U),noUps:()=>ups.slice().forEach(rmUp),
   ray:()=>{const m=new T.Mesh(rayGeo,rayMat);m.visible=false;m.frustumCulled=false;m.renderOrder=7;scene.add(m);return m},rumble:(a,ms)=>{pulse('left',a,ms);pulse('right',a,ms)},veil:k=>{veil.visible=k>.004;veil.material.opacity=k},
   reveal:f=>reveal.start(f),cut:()=>reveal?.stop(),showing:()=>!!reveal?.on,at:seatAt});
- reveal=buildReveal({S,plane,rig,cam,head,vel,sfx,at:seatAt,xr:()=>ren.xr.isPresenting,wide:()=>ren.xr.isPresenting||cam.aspect>1.2,lock:v=>{story.lock=v;story.skippable=v},yaw:()=>_eu.setFromQuaternion(camQ,'YXZ').y,pitch:()=>look.pitch,setPitch:v=>{look.pitch=v},dark:k=>{veil.visible=k>.004;veil.material.opacity=k;veil.material.color.setHex(S.show&&k>0||reveal?.on?0x05060c:0xe8eef8)},rumble:(a,ms)=>{pulse('left',a,ms);pulse('right',a,ms)},puff:(p,s,l,c)=>burst(p,1,1.5,s,l,c)});
+ reveal=buildReveal({P,S,plane,rig,cam,head,vel,sfx,at:seatAt,xr:()=>ren.xr.isPresenting,wide:()=>ren.xr.isPresenting||cam.aspect>1.2,lock:v=>{story.lock=v;story.skippable=v},yaw:()=>_eu.setFromQuaternion(camQ,'YXZ').y,pitch:()=>look.pitch,setPitch:v=>{look.pitch=v},dark:k=>{veil.visible=k>.004;veil.material.opacity=k;veil.material.color.setHex(S.show&&k>0||reveal?.on?0x05060c:0xe8eef8)},rumble:(a,ms)=>{pulse('left',a,ms);pulse('right',a,ms)},puff:(p,s,l,c)=>burst(p,1,1.5,s,l,c)});
  // build every material now, so nothing stutters the first time it appears
  const dsp=T.Material.prototype.dispose;try{T.Material.prototype.dispose=()=>{};const t=ruin.towers()[0];for(const k of['scout','bomber','drop','sentry'])spawn(k,V(0,-900,0));if(t)ruin.fell(t,1,0,false);hands.warm();upgrade(V(0,300,0));const dm=droneMesh(U),a1=arm('right'),a2=arm('left');scene.add(dm,a1,a2);ren.compile(scene,cam);scene.remove(dm,a1,a2);clearFoes();pa.k.fill(-99);sa.k.fill(-99);pg.attributes.k.needsUpdate=sg.attributes.k.needsUpdate=true}catch(e){console.warn(e)}T.Material.prototype.dispose=dsp;
  $('msg').textContent='Aliens are coming for Chicago, and only one aircraft can stop them. It does not officially exist. Neither do you.';

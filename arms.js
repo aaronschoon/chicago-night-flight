@@ -1,7 +1,7 @@
-// What you hold in VR: an engraved energy pistol in the right hand, a gyroscope flight control in the left. Built in centimetres, pointing down -z.
+// What you hold in VR: a flight stick in the left hand and a gun stick in the right, and the cannon on the hull that it moves. Built in centimetres, pointing down -z.
 import * as T from 'three';
-import {U,GLSL,SM} from './city.js?v=11';
-import {Hull} from './kestrel.js?v=11';
+import {U,GLSL,SM} from './city.js?v=12';
+import {Hull} from './kestrel.js?v=12';
 // scrollwork, drawn once: bright = raised gold, grey = the stippled ground behind it
 function scrolls(){const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,1024,512);let s=7;const R=()=>(s=s*16807%2147483647)/2147483647;
  g.fillStyle='#2c2c2c';for(let i=0;i<9000;i++){g.beginPath();g.arc(R()*1024,46+R()*420,1.7,0,7);g.fill()}g.lineCap='round';g.strokeStyle=g.fillStyle='#fff';
@@ -12,8 +12,8 @@ function scrolls(){const c=document.createElement('canvas');c.width=1024;c.heigh
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.anisotropy=8;return t}
 // k: 0 polished gunmetal, 1 gold, 2 chrome, 3 energy, 4 grip, 5 engraved steel with gold inlay, 6 crystal
 export const heat={value:0};let tex;
-const mat=col=>new SM({uniforms:{t:U.t,ht:heat,col:{value:col},en:{value:tex||=scrolls()}},side:T.DoubleSide,vertexShader:'attribute float k;varying float K;varying vec3 w,n,p,m;void main(){K=k;p=position;m=normal;w=(modelMatrix*vec4(position,1.)).xyz;n=normalize(mat3(modelMatrix)*normal);vec4 c=projectionMatrix*viewMatrix*vec4(w,1.);if(c.w<.4)c.z=c.w*mix(-.995,(projectionMatrix[2][2]*-.4+projectionMatrix[3][2])/.4,clamp((c.w-.02)/.38,0.,1.));gl_Position=c;}',
- fragmentShader:'uniform float t,ht;uniform vec3 col;uniform sampler2D en;varying float K;varying vec3 w,n,p,m;'+GLSL+`
+const mat=(col,dark=1)=>new SM({uniforms:{dk:{value:dark},t:U.t,ht:heat,col:{value:col},en:{value:tex||=scrolls()}},side:T.DoubleSide,vertexShader:'attribute float k;varying float K;varying vec3 w,n,p,m;void main(){K=k;p=position;m=normal;w=(modelMatrix*vec4(position,1.)).xyz;n=normalize(mat3(modelMatrix)*normal);vec4 c=projectionMatrix*viewMatrix*vec4(w,1.);if(c.w<.4)c.z=c.w*mix(-.995,(projectionMatrix[2][2]*-.4+projectionMatrix[3][2])/.4,clamp((c.w-.02)/.38,0.,1.));gl_Position=c;}',
+ fragmentShader:'uniform float t,ht,dk;uniform vec3 col;uniform sampler2D en;varying float K;varying vec3 w,n,p,m;'+GLSL+`
 vec3 room(vec3 r,float ro){float s=mix(.03,.22,ro);vec3 c=env(r,ro,w.y)*1.15;float a=smoothstep(.10+s,.10,abs(r.y-.62))*smoothstep(-.7,.3,r.x+.3),b=smoothstep(.06+s,.05,abs(r.x*.8+r.y*.35+.55)),d=smoothstep(.05+s,.03,abs(r.y+.30));return c+vec3(1.25,1.2,1.1)*a*.85+vec3(.45,.75,1.2)*b*.8+col*d*.22+.035;}
 vec3 metal(vec3 f,vec3 N,vec3 v,float ro,float S){float nv=max(0.,dot(N,v));vec3 F=f+(1.-f)*pow(1.-nv,5.)*(1.-ro);vec3 h=normalize(v+sunD);float a=max(.03,ro*ro),nh=max(0.,dot(N,h)),d=nh*nh*(a*a-1.)+1.;return F*(room(reflect(-v,N),ro)+irr(N)*.10+sunC*S*max(0.,dot(N,sunD))*min(9.,a*a/(3.14*d*d))*.7);}
 void main(){vec3 N=normalize(n),v=normalize(cameraPosition-w),c;if(dot(N,v)<0.)N=-N;float S=.8;vec3 gold=vec3(1.,.66,.24),steel=vec3(.20,.215,.25);
@@ -27,7 +27,7 @@ void main(){vec3 N=normalize(n),v=normalize(cameraPosition-w),c;if(dot(N,v)<0.)N
  else if(K<5.5){float i=smoothstep(.42,.62,e);c=mix(metal(steel*1.15,N,v,.18+.25*step(.05,e),S)*(1.-.45*smoothstep(.03,.15,e)*(1.-i)),metal(gold,N,v,.15,S),i);}
  else if(K>6.5){float g=vn(p.xy*9.+p.z*5.)*.5+vn(p.yz*21.)*.5,sm=smoothstep(.06,.0,abs(fract(p.y*.42+p.z*.3)-.5));c=lit(mix(vec3(.020,.021,.026),vec3(.034,.034,.040),g)*(1.-.5*sm),N,v,w,.40+.2*g,.07,1.,S)+vec3(.006,.007,.010);}
  else{float f=max(0.,dot(N,v));vec3 r=refract(-v,N,.66);float z=vn(r.xy*7.+p.z)*.6+vn(r.yz*15.)*.4;c=col*(.35+1.5*z*z+1.6*ht)*(.5+.7*f)+room(reflect(-v,N),.03)*(.10+.9*pow(1.-f,4.));}
- gl_FragColor=vec4(fin(c),1.);}`});
+ if(K<.5||K>4.5&&K<5.5)c*=dk;else if(K>.5&&K<2.5)c*=mix(1.,dk,.6);gl_FragColor=vec4(fin(c),1.);}`});
 const put=(h,s,M)=>{const a=new T.Vector3();for(let i=0;i<s.p.length;i+=3){a.fromArray(s.p,i).applyMatrix4(M);h.p.push(a.x,a.y,a.z)}h.k.push(...s.k)},at=(x,y,z,rx=0,ry=0,rz=0)=>new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz)).setPosition(x,y,z);
 const hoop=(h,z,r,w,k,y=0,n=40)=>h.loft([[z-w,r*.93,r*.93,r*.93,y],[z-w*.7,r,r,r,y],[z+w*.7,r,r,r,y],[z+w,r*.93,r*.93,r*.93,y]].reverse(),{k,n,e:1});
 const curl=(s,x,y,z,r,a,d,n=1.5)=>Array.from({length:15},(_,i)=>{const t=i/14,q=r*(1-t*.86),b=a+d*t*n*6.283;return[s*(x+.10*Math.sin(t*3.1)),y+Math.sin(b)*q,z+Math.cos(b)*q]});
@@ -45,40 +45,45 @@ function glove(h,M,d,trig){const g=new Hull(),P=(a,r,z,k=1)=>[d*Math.sin(a)*r,Ma
  g.tube([[d*2.6,-2.2,-4],[d*3.0,-4.0,-4.7],[d*3.1,-5.2,-5.3]],1.75,7,16);
  put(h,g,M)}
 // sleeve and gauntlet cuff, running back along +z from the wrist
-function sleeve(){const h=new Hull();h.loft([[-1.6,1.7,1.7,1.7],[-.4,2.5,2.4,2.4],[2.5,2.9,2.7,2.7],[6.5,3.3,3.1,3.1],[7.2,3.0,2.9,2.9],[12,3.4,3.3,3.3],[28,4.4,4.2,4.2]].reverse(),{k:7,n:28,e:1});const cuff=new Hull();cuff.loft([[6.4,3.42,3.25,3.2],[3.4,3.12,2.95,2.9],[.4,2.62,2.5,2.45]],{k:5,n:32,e:1});h.p.push(...cuff.p);h.k.push(...cuff.k);for(const[z,r]of[[.3,2.66],[3.3,3.12],[6.5,3.46]])hoop(h,z,r,.24,1,0,32);const c=new Hull();c.loft([[1.1,.02,.02,.02],[.5,.5,.35,.3],[-.5,.5,.35,.3],[-1.1,.02,.02,.02]],{k:6,n:8,e:1});put(h,c,at(0,2.95,4.8));return h}
-function pistol(){const h=new Hull(),g=new T.Group(),m=mat(new T.Vector3(.12,.85,1.5));
- // engraved body
- h.loft([[8.2,.25,.3,.3,.5],[7.6,1.0,1.2,.8,.4],[6,1.45,1.9,1.3,.25],[2.5,1.75,2.15,1.75,0],[-3,1.8,2.15,1.8,0],[-7.5,1.65,1.95,1.65,0],[-9.2,1.35,1.55,1.4,0]],{k:5,n:36,e:.62,cap:true});
- // polished spine and rear sight, swept like a blade
- h.loft([[9.6,.05,.1,.1,2.3],[8,.32,.5,.5,2.35],[4,.55,.55,.5,2.35],[-4,.55,.5,.5,2.3],[-10,.42,.45,.45,2.0],[-17,.26,.35,.35,1.85],[-24.6,.12,.16,.3,1.7]],{k:0,n:20,e:.7});
- h.tube([[0,2.98,8],[0,2.95,3],[0,2.86,-5],[0,2.45,-11],[0,2.2,-18],[0,1.9,-24]],.10,1,8);
- // barrel: a glowing core inside twisted gold ribs and chrome rails
- h.loft([[-8.8,.62,.62,.62],[-25,.50,.50,.50]],{k:3,n:20,e:1});
- for(let i=0;i<4;i++){const P=[],a0=i*1.5708;for(let j=0;j<=18;j++){const t=j/18,a=a0+t*4.4,r=1.22-.22*t;P.push([Math.cos(a)*r,Math.sin(a)*r,-9-t*15.2])}h.tube(P,.17,1,8)}
- h.both(s=>h.tube([[s*1.45,-.35,-8.6],[s*1.55,-.35,-12],[s*1.42,-.25,-18],[s*1.12,-.1,-24.4]],.20,2,10));
- for(const[z,r,w,k]of[[-9.4,1.72,.42,1],[-10.2,1.5,.2,2],[-16.4,1.46,.34,1],[-17.1,1.38,.14,2],[-15.7,1.38,.14,2],[-23.6,1.32,.4,1],[-24.5,1.42,.24,2]])hoop(h,z,r,w,k);
- // crown at the muzzle
- for(let i=0;i<6;i++){const a=i*1.0472+.5236,c=Math.cos(a),s=Math.sin(a),q=(r,z,o=0)=>[c*r-s*o,s*r+c*o,z];h.blade([q(1.25,-24.2,-.42),q(1.62,-25.8,-.30),q(1.15,-28.2,0),q(1.62,-25.8,.30),q(1.25,-24.2,.42)],.09,2,1)}
- h.loft([[-24.7,.95,.95,.95],[-25.6,.8,.8,.8],[-25.9,.3,.3,.3]],{k:3,n:20,e:1,cap:true});
- // crystal power cell in gold claws, one each side and a large one behind the sight
- h.both(s=>{const c=new Hull();c.loft([[1.9,.02,.02,.02],[1.1,.62,.62,.62],[-1.1,.62,.62,.62],[-1.9,.02,.02,.02]],{k:6,n:6,e:1});put(h,c,at(s*1.72,.35,-5.6));for(const z of[-4.7,-6.5]){const b=new Hull();hoop(b,0,.74,.13,1,0,18);put(h,b,at(s*1.72,.35,z))}
-  // raised scrolls
-  h.tube(curl(s,1.78,.25,3.1,1.15,-.4,1),.13,1,7);h.tube(curl(s,1.80,-.1,-.6,1.05,2.7,-1),.13,1,7);h.tube([[s*1.80,.9,2.2],[s*1.95,1.35,.6],[s*1.90,1.0,-1.4],[s*1.85,.9,-3.4]],.11,1,7);
-  // swept fins
-  h.blade([[s*1.2,1.5,5.2],[s*1.7,1.7,1.5],[s*2.35,2.9,6.4],[s*1.9,2.9,9.4]],.10,0,1);h.blade([[s*1.35,-.2,6.2],[s*1.75,-.3,3.6],[s*2.3,-.5,7.6],[s*1.8,-.4,9.0]],.09,2,1)});
- // grip, raked back, with a gold spine, bands and a jewelled pommel
- const a=new Hull();a.loft([[1.2,1.25,1.7,1.6],[-.6,1.28,1.65,1.7],[-3,1.18,1.55,1.75],[-6,1.25,1.7,1.7],[-8.6,1.42,1.95,1.75]].map(q=>[q[0],q[1],q[2],q[3]]),{k:4,n:32,e:.85});for(const[z,r]of[[-.5,1.03],[-8.8,1.12]])a.loft([[z+.35,1.38*r,1.85*r,1.8*r],[z,1.46*r,1.95*r,1.9*r],[z-.35,1.38*r,1.85*r,1.8*r]],{k:1,n:32,e:.85,cap:true});
- a.loft([[-9,1.35,1.8,1.7],[-9.9,1.5,2.0,1.8],[-10.7,.9,1.2,1.1],[-11,.2,.3,.3]],{k:5,n:32,e:.85,cap:true});a.loft([[-10.6,.6,.6,.6],[-11.3,.45,.45,.45],[-11.7,.02,.02,.02]],{k:6,n:8,e:1});a.tube([[0,-1.78,0],[0,-1.86,-3],[0,-1.84,-6],[0,-1.92,-8.6]],.16,1,8);
- put(h,a,at(0,-1.4,4.2,-1.92));
- // trigger and guard
- h.tube([[0,-1.6,-3.6],[0,-3.0,-4.0],[0,-4.3,-2.6],[0,-4.6,-.4],[0,-4.2,1.8],[0,-3.6,2.7]],.20,1,9);h.tube([[0,-1.5,-.6],[0,-2.4,-.9],[0,-3.2,-.5],[0,-3.7,-1.1]],.19,2,8);
- const PM=at(0,-1.4,4.2,-1.92);glove(h,PM,1,true);const pw=WRIST(1).applyMatrix4(PM);put(h,sleeve(),at(pw.x,pw.y,pw.z,.55,.22,0));
- const b=mesh(h,m);b.scale.setScalar(.01);g.add(b);
- const l=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0,0,-.29),new T.Vector3(0,0,-60)]),new T.LineBasicMaterial({color:0x145a78,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));g.add(l);
- // flash at the muzzle
- const f=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({uniforms:{h:heat,col:m.uniforms.col},vertexShader:'varying vec2 q;uniform float h;void main(){q=uv*2.-1.;vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);c.xy+=position.xy*(.10+.26*h);gl_Position=projectionMatrix*c;}',fragmentShader:'varying vec2 q;uniform float h;uniform vec3 col;void main(){float r=length(q),a=atan(q.y,q.x),s=exp(-r*r*14.)+.55*pow(abs(cos(a*3.)),24.)*exp(-r*4.)+.35*pow(abs(cos(a*2.+.8)),40.)*exp(-r*3.);gl_FragColor=vec4((col*s*1.6+vec3(1.)*exp(-r*r*50.))*h*h*smoothstep(1.,.6,r),1.);}',transparent:true,blending:T.AdditiveBlending,depthWrite:false}));f.position.z=-.285;f.renderOrder=8;f.frustumCulled=false;g.add(f);
- const HUES=[[.12,.85,1.5],[.10,1.5,.70],[1.7,.72,.12]],to=new T.Vector3();
- g.userData.tick=(dt,p=0)=>{b.position.z=.022*heat.value;b.rotation.x=.07*heat.value;f.visible=heat.value>.02;m.uniforms.col.value.lerp(to.fromArray(HUES[Math.min(2,p)]),Math.min(1,dt*5))};return g}
+function sleeve(){const h=new Hull();h.loft([[-1.6,1.7,1.7,1.7],[-.4,2.5,2.4,2.4],[2.5,2.9,2.7,2.7],[6.5,3.3,3.1,3.1],[7.2,3.0,2.9,2.9],[12,3.4,3.3,3.3],[28,4.4,4.2,4.2],[52,5.4,5.2,5.2]].reverse(),{k:7,n:28,e:1});const cuff=new Hull();cuff.loft([[6.4,3.42,3.25,3.2],[3.4,3.12,2.95,2.9],[.4,2.62,2.5,2.45]],{k:5,n:32,e:1});h.p.push(...cuff.p);h.k.push(...cuff.k);for(const[z,r]of[[.3,2.66],[3.3,3.12],[6.5,3.46]])hoop(h,z,r,.24,1,0,32);const c=new Hull();c.loft([[1.1,.02,.02,.02],[.5,.5,.35,.3],[-.5,.5,.35,.3],[-1.1,.02,.02,.02]],{k:6,n:8,e:1});put(h,c,at(0,2.95,4.8));return h}
+// the cannon on the hull: six barrels round a burning core, slung in a gimbal between the prongs. Built in units of 4 cm, pivot at the origin, pointing down -z.
+const HUES=[[.12,.85,1.5],[.10,1.5,.70],[1.7,.72,.12]];
+export function cannon(){const g=new T.Group(),m=mat(new T.Vector3(.12,.85,1.5),.42),big=o=>{const q=mesh(o,m);q.scale.setScalar(.04);q.frustumCulled=false;return q},turn=new T.Group(),tip=new T.Group(),slide=new T.Group();
+ // fixed to the hull: a turntable ring and four struts out to the prongs
+ const F=new Hull();const flat=(h,y,r,w,k)=>{const q=new Hull();q.loft([[-w,r,r,r],[-w*.6,r*1.06,r*1.06,r*1.06],[w*.6,r*1.06,r*1.06,r*1.06],[w,r,r,r],[w,r*.86,r*.86,r*.86],[-w,r*.86,r*.86,r*.86],[-w,r,r,r]].reverse(),{k,n:36,e:1});put(h,q,at(0,y,0,Math.PI/2))};
+ flat(F,-7,12.5,1.3,0);flat(F,-5.7,12.2,.16,1);flat(F,-8.3,12.2,.16,2);flat(F,-6.2,12.9,.16,3);
+ F.both(s=>{for(const z of[-1,1]){F.tube([[s*10.5,-7,z*7.5],[s*16,-6.6,z*9.5],[s*26,-5.4,z*11]],1.0,0,8);F.tube([[s*11,-6,z*6.6],[s*17,-5.2,z*8.4],[s*26,-4.2,z*9.4]],.30,2,6)}const c=new Hull();c.loft([[4,.05,.05,.05],[2.6,1.5,1.5,1.5],[-2.6,1.5,1.5,1.5],[-4,.05,.05,.05]],{k:6,n:6,e:1});put(F,c,at(s*14.6,-7,0));for(const z of[-2,2]){const o=new Hull();hoop(o,0,1.75,.3,1,0,12);put(F,o,at(s*14.6,-7,z))}});
+ // yoke: swings left and right
+ const Y=new Hull();flat(Y,-6.9,10.2,.9,0);Y.both(s=>{Y.blade([[s*10.2,-7,5],[s*10.6,-3,3.6],[s*9.6,3.4,1.8],[s*9.4,3.4,-1.8],[s*10.4,-3,-3.6],[s*10.2,-7,-5]],1.1,0,2);const d=new Hull();for(const[x,r,w,k]of[[7.0,3.1,2.0,0],[9.6,3.5,.5,1],[10.6,2.7,.5,2],[11.2,1.8,.4,3]])hoop(d,x,r,w,k,0,24);d.loft([[11.4,.05,.05,.05],[11.2,1.7,1.7,1.7]],{k:3,n:24,e:1});put(Y,d,at(0,0,0,0,s*Math.PI/2,0))});
+ // engraved receiver, blade spine, gold scrolls and crystal cells
+ const B=new Hull();B.loft([[9,.4,.4,.4,-.2],[8.4,2.4,2.2,2.4,-.2],[6,3.7,3.3,3.9,-.1],[2,4.5,3.9,4.6,0],[-4,4.6,4.1,4.7,0],[-8,4.6,4.4,4.6,0],[-9.2,4.2,4.2,4.2,0]],{k:5,n:28,e:.62,cap:true});
+ B.loft([[10,.05,.1,.1,3.8],[7,.7,.9,.8,4.0],[0,1.0,1.2,1.0,4.3],[-8,.9,1.0,1.0,4.7],[-18,.5,.6,.7,5.2],[-30,.12,.2,.4,5.2]],{k:0,n:20,e:.7});
+ for(const[z,r,w,k]of[[7.6,3.0,.16,1],[-8.7,4.95,.6,0],[-9.6,4.7,.3,2],[-10.5,4.6,.5,3]])hoop(B,z,r,w,k,0,28);
+ B.both(s=>{const c=new Hull();c.loft([[5,.05,.05,.05],[3.2,1.6,1.6,1.6],[-3.2,1.6,1.6,1.6],[-5,.05,.05,.05]],{k:6,n:6,e:1});put(B,c,at(s*4.6,-3.4,0));for(const z of[-2.6,0,2.6]){const o=new Hull();hoop(o,0,1.85,.24,1,0,12);put(B,o,at(s*4.6,-3.4,z))}
+  // three swept talons a side hold the barrels
+  for(const y of[-2.6,.4,3.2]){const x=Math.sqrt(Math.max(1,31-y*y));B.tube([[s*x*.9,y,-7],[s*x*1.12,y*1.12,-13],[s*x*1.02,y*1.02,-21],[s*x*.80,y*.80,-29]],.40,y>3?2:0,10)}
+  B.blade([[s*4.0,2.6,5],[s*4.4,2.8,-5],[s*7.4,5.2,4],[s*6.6,5.0,10]],.3,0,2)});
+ hoop(B,-20,5.75,.5,0,0,28);hoop(B,-20.7,5.7,.18,3,0,28);hoop(B,-29,5.0,.45,0,0,28);hoop(B,-29.8,4.9,.16,1,0,28);
+ // spinning barrels
+ const S=new Hull();S.loft([[-9,1.5,1.5,1.5],[-47,1.3,1.3,1.3]],{k:3,n:20,e:1});for(let i=0;i<6;i++){const a=i*1.0472,c=Math.cos(a)*3.1,d=Math.sin(a)*3.1,t=new Hull();t.loft([[-9,1.2,1.2,1.2],[-30,1.05,1.05,1.05],[-45,1.0,1.0,1.0],[-45.2,1.35,1.35,1.35],[-49.4,1.4,1.4,1.4],[-50,1.1,1.1,1.1],[-49.4,.65,.65,.65]],{k:0,n:10,e:1});t.loft([[-49.4,.65,.65,.65],[-49.5,.02,.02,.02]],{k:3,n:10,e:1});for(const z of[-14,-25,-36])hoop(t,z,1.25,.2,i%2?2:0,0,12);put(S,t,at(c,d,0))}
+ for(const[z,r,w,k]of[[-15,4.5,.3,2],[-34.5,4.6,.8,5],[-36,4.6,.18,1],[-33,4.6,.18,1],[-42.5,4.4,.5,0]])hoop(S,z,r,w,k,0,28);
+ // side barrels: only there once you have picked up the wide shot
+ const W=[1,2].map(n=>{const h=new Hull();h.both(s=>{const t=new Hull();t.loft([[6,.1,.1,.1],[4,1.1,1.1,1.1],[-8,1.25,1.25,1.25],[-9,.75,.75,.75],[-28,.65,.65,.65],[-28.3,.95,.95,.95],[-31,.95,.95,.95],[-31.2,.4,.4,.4]],{k:n===1?0:2,n:10,e:1,cap:true});for(const z of[-8.4,-18,-28.2])hoop(t,z,1.15,.25,1,0,12);t.loft([[-10,.86,.86,.86],[-16,.86,.86,.86]],{k:3,n:10,e:1});put(h,t,at(s*(n===1?6.6:5.8),n===1?0:4.4,-1))});const q=big(h);q.visible=false;slide.add(q);return q});
+ const rot=big(S);slide.add(big(B),rot);tip.add(slide);turn.add(big(Y),tip);g.add(big(F),turn);
+ const f=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({uniforms:{h:heat,col:m.uniforms.col},vertexShader:'varying vec2 q;uniform float h;void main(){q=uv*2.-1.;vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);c.xy+=position.xy*(.9+1.5*h);gl_Position=projectionMatrix*c;}',fragmentShader:'varying vec2 q;uniform float h;uniform vec3 col;void main(){float r=length(q),a=atan(q.y,q.x),s=exp(-r*r*14.)+.55*pow(abs(cos(a*3.)),24.)*exp(-r*4.)+.35*pow(abs(cos(a*2.+.8)),40.)*exp(-r*3.);gl_FragColor=vec4((col*s*1.3+vec3(1.)*exp(-r*r*50.))*h*h*smoothstep(1.,.6,r),1.);}',transparent:true,blending:T.AdditiveBlending,depthWrite:false}));f.position.z=-2.05;f.renderOrder=8;f.frustumCulled=false;slide.add(f);
+ const to=new T.Vector3();let sp=1.2;g.userData.muzzle=f;
+ // dir: where to point, measured from the hull; hot: firing right now
+ g.userData.tick=(dt,dir,hot,p=0,wide=0)=>{if(dir){const h=Math.hypot(dir.x,dir.z);if(h>.12)turn.rotation.y=Math.atan2(-dir.x,-dir.z);tip.rotation.x=Math.atan2(dir.y,h)}sp+=((hot?30:1.2)-sp)*Math.min(1,dt*(hot?9:1.6));rot.rotation.z+=sp*dt;slide.position.z=.10*heat.value;f.visible=heat.value>.02;W[0].visible=wide>0;W[1].visible=wide>1;m.uniforms.col.value.lerp(to.fromArray(HUES[Math.min(2,p)]),Math.min(1,dt*5))};return g}
+// the head of the gun stick: a hooded trigger grip with a little copy of the core burning on top
+function trigger(){const g=new T.Group(),m=mat(new T.Vector3(.12,.85,1.5)),b=new T.Group();b.scale.setScalar(.01);g.add(b);const h=new Hull();
+ const a=new Hull();a.loft([[1,1.2,1.5,1.5],[-3,1.15,1.45,1.6],[-6,1.25,1.6,1.6],[-8.4,1.35,1.8,1.7]],{k:4,n:32,e:.85});for(const z of[.8,-8.3])a.loft([[z+.35,1.4,1.85,1.8],[z,1.52,1.98,1.92],[z-.35,1.4,1.85,1.8]],{k:1,n:32,e:.85,cap:true});a.loft([[-8.6,1.3,1.7,1.6],[-9.6,1.45,1.9,1.75],[-10.4,.8,1.1,1],[-10.7,.2,.3,.3]],{k:5,n:32,e:.85,cap:true});put(h,a,at(...HILT));
+ h.loft([[7,.2,.2,.2,-.6],[6,1.3,1.3,1.1,-.7],[2,1.9,1.9,1.6,-.9],[-3,1.8,1.8,1.5,-.9],[-6.4,1.1,1.1,1.0,-.7],[-7.2,.8,.8,.8,-.7]],{k:5,n:36,e:.7,cap:true});
+ for(const[z,r,k]of[[4.6,1.72,1],[-3.6,1.86,1],[-6.6,1.24,1],[-7.3,1.02,3]])hoop(h,z,r,.2,k,-.8,32);
+ h.loft([[-7.2,.42,.42,.42,-.7],[-12.4,.34,.34,.34,-.7]],{k:3,n:16,e:1});for(let i=0;i<4;i++){const c=Math.cos(i*1.5708+.785)*.95,d=Math.sin(i*1.5708+.785)*.95;h.tube([[c,d-.7,-6.6],[c*1.1,d*1.1-.7,-9.6],[c*.7,d*.7-.7,-13]],.17,i%2?1:2,8)}hoop(h,-12.4,.85,.2,1,-.7,24);
+ h.both(s=>{h.blade([[s*1.6,.2,4.5],[s*1.9,.3,.5],[s*3.0,1.9,4.8],[s*2.3,1.8,7.6]],.1,0,1);h.tube(curl(s,1.85,-.8,-.4,.8,0,1,1.3),.11,1,7)});
+ const c=new Hull();c.loft([[.55,.5,.5,.5],[.2,.7,.7,.7],[-.4,.7,.7,.7]],{k:3,n:20,e:1,cap:true});put(h,c,at(0,1.25,3.0,-Math.PI/2+.25));
+ h.tube([[0,-2.2,-3.6],[0,-3.6,-4.0],[0,-4.9,-2.6],[0,-5.2,-.4],[0,-4.7,1.8]],.20,1,9);
+ glove(h,at(...HILT),1,true);b.add(mesh(h,m));const to=new T.Vector3();g.userData.tick=(dt,th,p=0)=>{b.position.z=.006*heat.value;m.uniforms.col.value.lerp(to.fromArray(HUES[Math.min(2,p)]),Math.min(1,dt*5))};return g}
 function gyro(){const g=new T.Group(),m=mat(new T.Vector3(1.5,.62,.12)),b=new T.Group();b.scale.setScalar(.01);g.add(b);const h=new Hull();
  // hilt in the hand
  const a=new Hull();a.loft([[1,1.2,1.5,1.5],[-3,1.15,1.45,1.6],[-6,1.25,1.6,1.6],[-8.4,1.35,1.8,1.7]],{k:4,n:32,e:.85});for(const z of[.8,-8.3])a.loft([[z+.35,1.4,1.85,1.8],[z,1.52,1.98,1.92],[z-.35,1.4,1.85,1.8]],{k:1,n:32,e:.85,cap:true});a.loft([[-8.6,1.3,1.7,1.6],[-9.6,1.45,1.9,1.75],[-10.4,.8,1.1,1],[-10.7,.2,.3,.3]],{k:5,n:32,e:.85,cap:true});put(h,a,at(0,-2.6,3.6,-1.92));
@@ -90,19 +95,21 @@ function gyro(){const g=new T.Group(),m=mat(new T.Vector3(1.5,.62,.12)),b=new T.
  const A=ring(2.75,.26,1),B=ring(2.2,.22,2),C=ring(1.72,.2,1),o=new Hull();o.loft([[1.05,.03,.03,.03],[.75,.72,.72,.72],[0,1.02,1.02,1.02],[-.75,.72,.72,.72],[-1.05,.03,.03,.03]],{k:3,n:24,e:1});const O=mesh(o,m);b.add(A,B,C,O);
  let s=0;g.userData.tick=(dt,th=0)=>{s+=dt*(.5+th*5);A.rotation.set(s*.7,s*.25,0);B.rotation.set(1+s*.35,s*1.1,.4);C.rotation.set(s*1.5,.8,s*.6)};return g}
 // the flight stick: the gyroscope head and the pilot's hand lean with your left hand, on a shaft fixed to the cockpit; the throttle beside it follows trigger and boost
-function stick(){const g=new T.Group(),m=mat(new T.Vector3(1.5,.62,.12)),cm=o=>{const q=mesh(o,m);q.scale.setScalar(.01);return q},head=gyro(),rod=new T.Group(),sl=cm(sleeve());
+function stick(d=-1){const g=new T.Group(),m=mat(new T.Vector3(1.5,.62,.12)),cm=o=>{const q=mesh(o,m);q.scale.setScalar(.01);return q},head=d<0?gyro():trigger(),rod=new T.Group(),sl=cm(sleeve());
  const r=new Hull();r.loft([[0,1.15,1.15,1.15],[-20,.85,.85,.85]],{k:2,n:20,e:1});for(let i=0;i<7;i++)hoop(r,-.8-i*.85,2.5-i*.2,.40,i%3?0:1,0,28);const rm=mesh(r,m);rod.add(rm);
  const b=new Hull();b.loft([[1.2,3.6,3.6,3.6],[.2,4.4,4.4,4.4],[-1.4,4.6,4.6,4.6],[-1.9,4.1,4.1,4.1]],{k:5,n:40,e:1,cap:true});hoop(b,.9,3.7,.34,1,0,40);hoop(b,-1.3,4.7,.36,1,0,40);const bm=cm(b);bm.rotation.x=-Math.PI/2;
+ // a slim arm carries each stick, so there is nothing in the way when you look down
+ const co=new Hull();co.tube([[0,-1.6,2],[d*2.5,-3.4,16],[d*7,-4.5,42],[d*9,-3.5,70]],1.5,7,12);co.tube([[0,-.4,4],[d*2.5,-1.7,16],[d*7,-2.8,42],[d*9,-1.9,70]],.24,1,8);co.tube([[0,.05,4.5],[d*1.2,-1.5,16],[d*5.4,-2.9,42]],.12,3,6);const con=cm(co);con.position.y=-.004;
  // throttle quadrant
  const q=new Hull();q.loft([[7.5,1.5,.5,1.4],[6.5,2.5,1.4,1.6],[-6.5,2.5,1.4,1.6],[-7.5,1.5,.5,1.4]],{k:5,n:28,e:.55,cap:true});q.box(0,1.36,0,.7,.2,11.6,0);for(const x of[-1.5,1.5])q.tube([[x,1.45,6],[x,1.6,0],[x,1.45,-6]],.16,1,8);for(let i=0;i<6;i++)q.box(2.0,1.42,4.8-i*1.9,.55,.16,.5,i>3?6:2);const qm=cm(q);
  const l=new Hull();l.loft([[.2,.55,.55,.55],[-7,.36,.36,.36]],{k:2,n:16,e:1});const kn=new Hull();kn.loft([[2.5,.2,.2,.2],[2.2,.85,.85,.85],[0,1.05,1.05,1.05],[-2.2,.85,.85,.85],[-2.5,.2,.2,.2]],{k:5,n:24,e:1});for(const z of[-2.1,2.1])hoop(kn,z,.98,.22,1,0,24);hoop(kn,0,1.1,.5,3,0,24);put(l,kn,at(0,0,-7.8,0,Math.PI/2,0));const lm=mat(new T.Vector3(.12,.85,1.5)),lv=mesh(l,lm);lv.scale.setScalar(.01);lv.position.y=.008;
- const Q=new T.Group();Q.position.set(-.165,.015,-.03);Q.add(qm,lv);const co=new Hull();co.loft([[13,11,1.6,60,0],[11.5,12.6,2,60,0],[-11,12.6,2,60,0],[-13.5,10.5,1.4,60,0]],{k:7,n:44,e:.35,cap:true});for(const e of[-1,1])co.tube([[e*12.4,.6,12],[e*12.7,1.0,0],[e*12.2,.6,-12]],.22,1,8);co.tube([[-10,1.2,-13],[0,1.5,-13.6],[10,1.2,-13]],.22,1,8);const con=cm(co);con.position.set(-.075,-.032,-.005);g.add(head,rod,sl,bm,Q,con);
- const qi=new T.Quaternion(),v=new T.Vector3(),w=new T.Vector3(),W=WRIST(-1).applyMatrix4(at(...HILT)).multiplyScalar(.01),E=new T.Vector3(-.10,-.10,.42),B=new T.Vector3(0,-.116,.075).multiplyScalar(1),idle=new T.Quaternion(),cold=new T.Vector3(.12,.85,1.5),hot=new T.Vector3(1.9,.5,.08);let th=0,bo=0;
+ const Q=new T.Group();Q.position.set(-.165,.015,-.03);Q.add(qm,lv);const ex=new Hull();ex.tube([[0,-1.8,3],[4,-3,12],[9,-4,26]],.9,7,10);const xm=cm(ex);Q.add(xm);if(d>0)Q.visible=false;g.add(head,rod,sl,bm,Q,con);
+ const qi=new T.Quaternion(),v=new T.Vector3(),w=new T.Vector3(),W=WRIST(d).applyMatrix4(at(...HILT)).multiplyScalar(.01),E=new T.Vector3(d*.10,-.10,.42),B=new T.Vector3(0,-.116,.075).multiplyScalar(1),idle=new T.Quaternion(),cold=new T.Vector3(.12,.85,1.5),hot=new T.Vector3(1.9,.5,.08);let th=0,bo=0;
  // rel: which way the real hand points, seen from the cockpit; tr: trigger 0..1; boost: 0..1
- g.userData.tick=(dt,rel,tr,boost)=>{qi.slerp(rel||idle,Math.min(1,dt*22));v.set(0,0,-1).applyQuaternion(qi);head.position.set(v.x*.075,.20-.02*Math.hypot(v.x,v.y),v.y*.075-.01);head.quaternion.copy(qi);head.userData.tick(dt,Math.max(tr*.6,boost));
+ g.userData.tick=(dt,rel,tr,boost,p)=>{qi.slerp(rel||idle,Math.min(1,dt*22));v.set(0,0,-1).applyQuaternion(qi);head.position.set(v.x*.075,.20-.02*Math.hypot(v.x,v.y),v.y*.075-.01);head.quaternion.copy(qi);head.userData.tick(dt,Math.max(tr*.6,boost),p);
   w.copy(B).applyQuaternion(qi).add(head.position);rod.position.set(0,.01,0);const L=w.length();rod.lookAt(g.localToWorld(w.clone()));rod.rotateY(Math.PI);rm.scale.set(.01,.01,Math.max(.3,L/.20)*.01);
   sl.position.copy(W).applyQuaternion(qi).add(head.position);sl.lookAt(g.localToWorld(w.copy(E)));
   th+=(tr*.62+boost*.38*Math.max(tr,.4)-th)*Math.min(1,dt*(boost>.5?16:9));bo+=(boost*Math.min(1,tr*2)-bo)*Math.min(1,dt*10);lv.rotation.x=Math.PI/2+.62-1.24*th;lm.uniforms.col.value.lerpVectors(cold,hot,bo)};return g}
-const made={};export const arm=h=>made[h]||=h==='right'?pistol():stick();
+const made={};export const arm=h=>made[h]||=stick(h==='right'?1:-1);
 // engraved gold frame for the dashboard map, r in metres
 export function bezel(r){const h=new Hull(),q=r*100;hoop(h,0,q*1.09,.5,1,0,64);const N=64,p=(i,s,z)=>[Math.cos(i/N*6.2832)*q*s,Math.sin(i/N*6.2832)*q*s,z];for(let i=0;i<N;i++){h.quad(p(i,1.0,.35),p(i+1,1.0,.35),p(i+1,1.05,.75),p(i,1.05,.75),2);h.quad(p(i,1.05,.75),p(i+1,1.05,.75),p(i+1,1.10,.35),p(i,1.10,.35),1)}for(let i=0;i<12;i++){const a=i*.5236,c=new Hull();c.loft([[.5,.02,.02,.02],[0,.34,.34,.34],[-.5,.02,.02,.02]],{k:i%3?1:6,n:8,e:1});put(h,c,at(Math.cos(a)*q*1.12,Math.sin(a)*q*1.12,.35))}const m=mesh(h,mat(new T.Vector3(.12,.85,1.5)));m.scale.setScalar(.01);return m}

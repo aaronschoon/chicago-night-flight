@@ -1,6 +1,6 @@
 // Before every wave: the camera steps outside and the Kestrel shows itself off, then you are back in the seat.
 import * as T from 'three';
-import {key,burn,throttle} from './kestrel.js?v=11';
+import {key,burn,throttle} from './kestrel.js?v=12';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=x=>{x=cl(x);return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
 // where to stand and which way to look
 const SPOTS=[[V(1750,190,620),1.13],[V(1500,230,-1500),2.05],[V(420,330,1500),.10],[V(1900,260,-300),1.55]],SPACE=null;
@@ -18,6 +18,7 @@ export function buildReveal(H){const{S,plane,rig,cam,head,vel}=H,p=V(),b=V(),e=n
   const spin=q*Math.PI*2;plane.position.set(head.x+x*cy+z*sy,head.y+y,head.z-x*sy+z*cy);
   // nose tips towards you as it comes round, so its whole back is on show
   const c=1-Math.cos(spin);e.set(-.04+.13*c*Math.cos(spin)+out*.35,w+spin,(1-a)*-.9+Math.sin(spin)*.38-out*.5);plane.rotation.copy(e);
+  {const g=plane.userData.gun,s=sm((t-1.6)/.8)*(1-sm((t-5)/.5));b.set(Math.sin((t-1.6)*1.5)*.75*s,(-.28-.22*Math.cos((t-1.6)*2.2))*s,-1).normalize();g.userData.tick(dt,b,t>1.8&&t<5,H.P.power,H.P.spread)}
   key.value=(S.space?.55:.7)*(1-out);burn.value=mix(mix(.75,.22,sm((t-.8)/1.2)),1.3,sm((t-5.2)/.6));
   if(t>5.3&&!o.snd){o.snd=1;H.sfx.rocket(head);H.sfx.jet(40,head);H.rumble(.7,700)}
   for(const s of[-8.2,8.2]){if(a<.98||out>.02)H.puff(b.set(s,-.2,4).applyEuler(e).add(plane.position),.7,.9,[.20,.26,.34])}

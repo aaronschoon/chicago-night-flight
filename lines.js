@@ -61,8 +61,8 @@ export const LINES={
 4.49
 ],
 "t4": [
-"Weapons! Point your right hand at those drones, and pull the right trigger.",
-4.0
+"Weapons! That cannon on the nose follows your right stick. Put it on those drones, and pull the trigger.",
+5.87
 ],
 "t4p": [
 "Weapons! Put those drones in your sights, and hold the left mouse button.",

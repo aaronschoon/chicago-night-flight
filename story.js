@@ -1,14 +1,14 @@
 // The story from first page to last: comic book, the sergeant's training, four waves over Chicago, the climb to orbit, and the nuke.
 import * as T from 'three';
-import {LINES} from './lines.js?v=11';
-import {START,MP} from './space.js?v=11';
+import {LINES} from './lines.js?v=12';
+import {START,MP} from './space.js?v=12';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),R=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 // each panel: picture, centre x, centre y, width, height (the page is 3 wide and 1.9 high)
 const PAGES={medals:[[['m1',0,0,2.92,1.8]]],family:[[['f1',0,.48,2.92,.87],['f2',-.75,-.48,1.42,.87],['f3',.75,-.48,1.42,.87]]],intro:[[['c1',-.79,0,1.35,1.8],['c2',.70,0,1.5,1.8]],[['c3',-.62,0,1.7,1.8],['c4',.89,0,1.15,1.8]],[['c9',0,0,2.92,1.8]],[['c5',-.75,.48,1.42,.87],['c6',.75,.48,1.42,.87],['c7',-.75,-.48,1.42,.87],['c8',.75,-.48,1.42,.87]]],outro:[[['e1',0,.48,2.92,.87],['e2',-.75,-.48,1.42,.87],['e3',.75,-.48,1.42,.87]]]};
 export function buildStory(H){const{S,rig,cam,head,vel,foes,scene}=H,X=H.space,_a=V(),_b=V();
  const Y={sub:'',book:false,lock:false,lift:0,point:null,ring:null,step:0,steps:0,cd:0,skippable:false};
  // ---------- the sergeant's radio
- const raw={},buf={},q=[];let cur=null;for(const k in LINES)fetch('voice/'+k+'.mp3?v=11').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)raw[k]=b}).catch(()=>{});
+ const raw={},buf={},q=[];let cur=null;for(const k in LINES)fetch('voice/'+k+'.mp3?v=12').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)raw[k]=b}).catch(()=>{});
  function decode(){const ac=H.ac();if(!ac)return;for(const k in raw){const b=raw[k];delete raw[k];ac.decodeAudioData(b).then(d=>buf[k]=d).catch(()=>{})}}
  const say=(id,cb)=>q.push([id,cb]),hush=()=>{q.length=0;if(cur){try{cur.s?.stop()}catch{}cur=null}Y.sub='';H.duck(1)};
  function radio(){decode();const now=H.time();if(cur&&now>cur.end){const c=cur.cb;cur=null;Y.sub='';H.duck(1);c?.()}if(!cur&&q.length){const[id,cb]=q.shift(),ac=H.ac(),L=LINES[id];cur={id,cb,end:now+L[1]+.3};Y.sub=/^([ce]\d|f[123]|m1)/.test(id)?'':L[0];H.duck(.38);if(buf[id]&&ac){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf[id];g.gain.value=1.15;s.connect(g).connect(ac.destination);s.start();cur.s=s}}}
@@ -17,7 +17,7 @@ export function buildStory(H){const{S,rig,cam,head,vel,foes,scene}=H,X=H.space,_
  function reset(){H.cut?.();hush();later.length=0;Y.lock=false;Y.lift=0;Y.point=null;Y.cd=0;Y.skippable=false;if(ring.parent)scene.remove(ring);Y.ring=null;for(const f of foes.slice())if(f.body)gone(f);H.hands.extra.length=0;closeBook()}
  // ---------- the comic book
  const book=new T.Group(),black=new T.Mesh(new T.SphereGeometry(9,24,16),new T.MeshBasicMaterial({color:0x05060c,side:T.BackSide,depthTest:false,depthWrite:false,fog:false}));black.renderOrder=30;black.frustumCulled=false;book.add(black);const tx={},panels=[],tl=new T.TextureLoader();
- for(const p of[['m0'],['m1'],...PAGES.intro.flat(),...PAGES.outro.flat(),...PAGES.family.flat()])tl.load('comic/'+p[0]+'.webp?v=11',t=>{t.anisotropy=8;tx[p[0]]=t},undefined,()=>{});
+ for(const p of[['m0'],['m1'],...PAGES.intro.flat(),...PAGES.outro.flat(),...PAGES.family.flat()])tl.load('comic/'+p[0]+'.webp?v=12',t=>{t.anisotropy=8;tx[p[0]]=t},undefined,()=>{});
  let set=null,page=0,idx=0,done=null;
  function openBook(which,f){set=PAGES[which];page=idx=0;done=f;Y.book=Y.lock=true;Y.skippable=true;H.earth(false);place();next()}
  function place(){book.removeFromParent();if(H.xr()){rig.add(book);const y=new T.Euler().setFromQuaternion(cam.quaternion,'YXZ').y;book.position.copy(cam.position);book.rotation.set(0,y,0);book.userData.d=2.35}else{cam.add(book);book.position.set(0,0,0);book.rotation.set(0,0,0);const h=Math.tan(cam.fov*Math.PI/360);book.userData.d=Math.max(1.0/h,1.56/(h*cam.aspect))}}
@@ -39,7 +39,7 @@ export function buildStory(H){const{S,rig,cam,head,vel,foes,scene}=H,X=H.space,_
  const STEP={t1:{go:()=>putRing(ahead(170)),ok:()=>through(),t:['Fly','Hold the left trigger and point your left hand','Hold W and look where you want to go','Hold the Fly button and drag to look']},
   t2:{go:()=>putRing(ahead(420)),ok:()=>through(),t:['Boost','Squeeze the left grip while you fly','Hold Shift while you fly','Hold the Fly button and head for the ring']},
   t3:{go:()=>{yaw0=rig.rotation.y},ok:()=>Math.abs(rig.rotation.y-yaw0)>.2,t:['Turn','Flick the right stick sideways']},
-  t4:{go:three,ok:()=>!drones(),t:['Lasers','Point your right hand and pull the trigger','Aim and hold the left mouse button','Drag to aim and hold Fire']},
+  t4:{go:three,ok:()=>!drones(),t:['Cannon','The gun on the nose follows your right hand. Pull the trigger','Aim and hold the left mouse button','Drag to aim and hold Fire']},
   t5:{go:three,ok:()=>!drones(),t:['Missiles','Hold the right grip, sweep across all three, let go','Hold the right mouse button, sweep across all three, let go','Hold Lock, sweep across all three, let go']},
   t6:{go:()=>drone(ahead(170,70),true),ok:()=>!drones(),t:['Tractor beam','Grab a car with the right grip, swing, and let go','Hold the right mouse button on a car, aim at the drone, let go','Hold Lock on a car, aim at the drone, let go']}};
  const drones=()=>foes.some(f=>f.type==='drone'),through=()=>ring.position.distanceTo(head)<34;
