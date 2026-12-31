@@ -1,6 +1,6 @@
 // The right hand's second job: hold the grip to paint targets for a missile swarm, or to grab a car or a chunk of rubble and throw it.
 import * as T from 'three';
-import {SM,GLSL} from './city.js?v=12';
+import {SM,GLSL} from './city.js?v=13';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),R=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function buildHands(scene,street,city,foes,H){
  const L={mode:'',locks:[],q:[],ammo:6,held:null,thrown:[],hot:null,dwell:0,extra:[]},rub=[],hist=[],_a=V(),_b=V(),_c=V(),_d=V(),head=H.head;let was=false,look=0,qt=0,re=0;

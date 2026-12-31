@@ -57,8 +57,24 @@ export const LINES={
 4.32
 ],
 "t3": [
-"Flick the right stick sideways to turn the whole ship. Go on. Give it a flick.",
-4.49
+"Push the right stick sideways, and hold it, to turn the whole ship. Go on. Bring her around.",
+5.36
+],
+"t9": [
+"Something on your tail? Pull that same stick straight back. She'll flip right around.",
+4.55
+],
+"t9p": [
+"Something on your tail? Press X, and she'll flip right around.",
+3.53
+],
+"t10": [
+"Now click the stick straight down, for a barrel roll. While you're rolling nothing can touch you, and it throws those green missiles right off.",
+7.56
+],
+"t10p": [
+"Now press Q, for a barrel roll. While you're rolling nothing can touch you, and it throws those green missiles right off.",
+6.79
 ],
 "t4": [
 "Weapons! That cannon on the nose follows your right stick. Put it on those drones, and pull the trigger.",

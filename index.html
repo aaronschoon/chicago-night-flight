@@ -27,7 +27,7 @@ small{font-size:13px;color:#93a4bf;margin-top:12px}small a{color:inherit}
 #toast span{display:block;font:400 17px/1.4 Barlow,sans-serif;margin-top:6px}
 #hud.book>*{display:none}#sub{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(620px,56vw);text-align:center;font:600 19px/1.35 Barlow,sans-serif;color:#ffe9b0}#skip{position:fixed;right:18px;bottom:18px;z-index:2;background:#ffffff22;color:#fff;min-height:44px;font-size:18px}
 #x{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid #ffffffc0;border-radius:50%}#x:after{content:"";position:absolute;inset:9px;background:#fff;border-radius:50%}
-#touch{position:fixed;right:16px;bottom:20px;display:none;gap:12px}#touch button{width:84px;height:84px;border-radius:50%;padding:0;opacity:.85;touch-action:none;user-select:none}
+#touch{position:fixed;right:16px;bottom:20px;display:none;gap:12px;flex-wrap:wrap;justify-content:flex-end;max-width:180px}#touch button{width:84px;height:84px;border-radius:50%;padding:0;opacity:.85;touch-action:none;user-select:none}
 @media(pointer:coarse){#touch.on{display:flex}}
 #opt{align-items:center;margin-bottom:14px}#opt button,#opt label{min-height:44px;font-size:18px;padding:0 16px}#opt label{display:flex;align-items:center;gap:8px;font:600 16px Barlow,sans-serif;background:#ffffff14;border-radius:4px}#pilot{width:9.5em;min-height:34px;padding:0 8px;border:1px solid #ffffff55;border-radius:3px;background:#0a1230;color:#fff;font:600 17px Barlow,sans-serif}#pilot:focus-visible{outline:3px solid #fff}#bpaint.no{color:#ffd566}#board{list-style:none;margin:0 0 14px;padding:0;font-size:15px;color:#cfdcf0;white-space:pre-wrap;font-variant-numeric:tabular-nums}#board:before{content:'Endless: top scores';display:block;color:#ffd566;font-weight:600}
 </style>
@@ -35,18 +35,18 @@ small{font-size:13px;color:#93a4bf;margin-top:12px}small a{color:inherit}
 </head><body>
 <div id="hud" hidden><div id="tl"><div id="spd"></div><div id="shl">Health <b id="hpn"></b><div class="bar"><i id="hp"></i></div><div id="gear"></div></div></div><div id="tr"><div id="sc"></div><div id="cityl">City <b id="chn"></b><div class="bar"><i id="ch"></i></div></div></div><div id="bossl" hidden><div class="bar"><i id="bh"></i></div></div><div id="toast"></div><div id="sub" hidden></div><canvas id="radar" width="320" height="320"></canvas><div id="x"></div></div>
 <button id="skip" hidden>Skip (Enter)</button>
-<div id="touch"><button id="tfly">Fly</button><button id="tlock">Lock</button><button id="tfire" class="go">Fire</button></div>
+<div id="touch"><button id="troll">Roll</button><button id="tfly">Fly</button><button id="tlock">Lock</button><button id="tfire" class="go">Fire</button></div>
 <div id="menu">
 <div class="stars" id="stars" aria-hidden="true"></div>
 <h1>Chicago Night Flight</h1>
 <p id="med" hidden></p>
 <p id="msg">Loading the city…</p>
 <div class="row"><button id="binv" class="go" disabled>Start mission</button><button id="bcont" disabled hidden>Continue</button><button id="bend" disabled>Endless</button><button id="bfly" class="alt" disabled>Just fly</button><button id="bflat" class="alt" hidden>Play on a flat screen</button></div>
-<div class="row" id="opt"><label for="pilot">Pilot <input id="pilot" maxlength="12" autocomplete="off" spellcheck="false"></label><button id="bdiff" class="alt">Difficulty</button><button id="bpaint" class="alt">Paint</button></div>
+<div class="row" id="opt"><label for="pilot">Pilot <input id="pilot" maxlength="12" autocomplete="off" spellcheck="false"></label><button id="bdiff" class="alt">Difficulty</button><button id="bpaint" class="alt">Paint</button><button id="bturn" class="alt">Turning</button></div>
 <ol id="board" hidden></ol>
-<div class="keys"><span><b>In the headset:</b> left hand steers, left trigger flies</span><span><b>Left grip</b> boost</span><span><b>Right hand</b> aims the cannon, <b>trigger</b> fires</span><span><b>Right grip</b> hold to lock missiles, or grab a car and throw it</span><span><b>Right stick</b> turn</span><span><b>A</b> skip a scene or training</span><span><b>B</b> comfort shading</span><span><b>X</b> music</span></div>
-<div class="keys"><span><b>On a PC: mouse</b> look</span><span><b>W A S D</b> fly</span><span><b>Space / C</b> up, down</span><span><b>Shift</b> boost</span><span><b>Click</b> fire</span><span><b>Right click or E</b> hold to lock or grab</span><span><b>M</b> music</span><span><b>Esc</b> menu</span></div>
+<div class="keys"><span><b>In the headset:</b> left hand steers, left trigger flies</span><span><b>Left grip</b> boost</span><span><b>Right hand</b> aims the cannon, <b>trigger</b> fires</span><span><b>Right grip</b> hold to lock missiles, or grab a car and throw it</span><span><b>Right stick sideways</b> turn, <b>pull back</b> quick 180, <b>click</b> barrel roll</span><span><b>A</b> skip a scene or training</span><span><b>B</b> comfort settings (smooth or jump turning, shading)</span><span><b>X</b> music</span></div>
+<div class="keys"><span><b>On a PC: mouse</b> look</span><span><b>W A S D</b> fly</span><span><b>Space / C</b> up, down</span><span><b>Shift</b> boost</span><span><b>Q</b> barrel roll</span><span><b>X</b> quick 180</span><span><b>Click</b> fire</span><span><b>Right click or E</b> hold to lock or grab</span><span><b>M</b> music</span><span><b>Esc</b> menu</span></div>
 <small>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Heights without map data are estimated. Earth images: NASA. Aircraft model: <a href="https://sketchfab.com/3d-models/sci-fi-aircraft-spaceship-fighter-99c1d15965c74f3aa7b5999e2d4e42e1">valterjherson1</a> (CC BY 4.0, modified).</small>
 </div>
-<script type="module" src="main.js?v=12"></script>
+<script type="module" src="main.js?v=13"></script>
 </body></html>

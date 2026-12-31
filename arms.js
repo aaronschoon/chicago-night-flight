@@ -1,7 +1,7 @@
 // What you hold in VR: a flight stick in the left hand and a gun stick in the right, and the cannon on the hull that it moves. Built in centimetres, pointing down -z.
 import * as T from 'three';
-import {U,GLSL,SM} from './city.js?v=12';
-import {Hull} from './kestrel.js?v=12';
+import {U,GLSL,SM} from './city.js?v=13';
+import {Hull} from './kestrel.js?v=13';
 // scrollwork, drawn once: bright = raised gold, grey = the stippled ground behind it
 function scrolls(){const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,1024,512);let s=7;const R=()=>(s=s*16807%2147483647)/2147483647;
  g.fillStyle='#2c2c2c';for(let i=0;i<9000;i++){g.beginPath();g.arc(R()*1024,46+R()*420,1.7,0,7);g.fill()}g.lineCap='round';g.strokeStyle=g.fillStyle='#fff';

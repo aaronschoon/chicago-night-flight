@@ -1,7 +1,7 @@
 // The Kestrel: Division Nine's secret aircraft. One model seen from outside, one cockpit seen from the pilot's seat.
 import * as T from 'three';
-import {U,GLSL,SM} from './city.js?v=12';
-import {cannon} from './arms.js?v=12';
+import {U,GLSL,SM} from './city.js?v=13';
+import {cannon} from './arms.js?v=13';
 export class Hull{constructor(){this.p=[];this.k=[]}
  tri(a,b,c,k){this.p.push(...a,...b,...c);this.k.push(k,k,k)}
  quad(a,b,c,d,k){this.tri(a,b,c,k);this.tri(a,c,d,k)}
@@ -38,7 +38,7 @@ const mat=()=>new SM({uniforms:{t:U.t,th:throttle,...PU},side:T.DoubleSide,verte
   gl_FragColor=vec4(outc(c,w),1.);}`});
 // ---------- the airframe: "Sci-Fi Aircraft | Spaceship Fighter" by valterjherson1 (CC BY 4.0), repacked by tools/build_jet.py
 const JT={jc:{value:null},jr:{value:null},je:{value:null},jn:{value:null}};export const key={value:0},burn={value:.3};let jg=null;
-export async function loadJet(){const L=new T.TextureLoader(),t=async n=>{const x=await L.loadAsync('tex/jet_'+n+'.webp?v=12');x.flipY=false;x.anisotropy=8;return x};const[b,c,r,e,n]=await Promise.all([fetch('tex/jet.bin?v=12').then(r=>{if(!r.ok)throw Error('jet '+r.status);return r.arrayBuffer()}),t('c'),t('r'),t('e'),t('n')]);JT.jc.value=c;JT.jr.value=r;JT.je.value=e;JT.jn.value=n;
+export async function loadJet(){const L=new T.TextureLoader(),t=async n=>{const x=await L.loadAsync('tex/jet_'+n+'.webp?v=13');x.flipY=false;x.anisotropy=8;return x};const[b,c,r,e,n]=await Promise.all([fetch('tex/jet.bin?v=13').then(r=>{if(!r.ok)throw Error('jet '+r.status);return r.arrayBuffer()}),t('c'),t('r'),t('e'),t('n')]);JT.jc.value=c;JT.jr.value=r;JT.je.value=e;JT.jn.value=n;
  const[nv,ni]=new Uint32Array(b,0,2),M=new Float32Array(b,8,3),q=new Int16Array(b,20,nv*4),P=new Float32Array(nv*3);for(let i=0;i<nv;i++)for(let a=0;a<3;a++)P[i*3+a]=q[i*4+a]/32767*M[a];let o=20+nv*8;jg=new T.BufferGeometry();jg.setAttribute('position',new T.BufferAttribute(P,3));jg.setAttribute('uv',new T.BufferAttribute(new Uint16Array(b,o,nv*2),2,true));o+=nv*4;jg.setAttribute('normal',new T.BufferAttribute(new Int8Array(b,o,nv*4),4,true));o+=nv*4;jg.setAttribute('tangent',new T.BufferAttribute(new Int8Array(b,o,nv*4),4,true));o+=nv*4;jg.setIndex(new T.BufferAttribute(new Uint16Array(b.slice(o,o+ni*2)),1));jg.boundingSphere=new T.Sphere(new T.Vector3(),14)}
 // inside: the belly and canopy are clear, so the pilot sees only the prongs, the shoulders and the wings
 function open(){const P=jg.attributes.position,I=jg.index.array,o=[],cut=i=>{const z=P.getZ(i);return z>-3.35&&z<4.4&&Math.abs(P.getX(i))<1.62};for(let i=0;i<I.length;i+=3)if(!(cut(I[i])&&cut(I[i+1])&&cut(I[i+2])))o.push(I[i],I[i+1],I[i+2]);const g=new T.BufferGeometry();for(const k in jg.attributes)g.setAttribute(k,jg.attributes[k]);g.setIndex(new T.BufferAttribute(new Uint16Array(o),1));g.boundingSphere=jg.boundingSphere;return g}

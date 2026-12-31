@@ -1,6 +1,6 @@
 // Lets towers break: the top snaps off, topples and burns; a jagged stump stays in the map until the next game.
 import * as T from 'three';
-import {U,SM} from './city.js?v=12';
+import {U,SM} from './city.js?v=13';
 const R=(a,b)=>a+Math.random()*(b-a),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export function buildRuin(scene,city,H){
  const {parts,M,tips}=city.guts;let list=null;const falls=[],fires=[],saved=[],later=[],_a=V(),_b=V(),A=new T.Matrix4(),B=new T.Matrix4();

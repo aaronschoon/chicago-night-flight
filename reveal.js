@@ -1,6 +1,6 @@
 // Before every wave: the camera steps outside and the Kestrel shows itself off, then you are back in the seat.
 import * as T from 'three';
-import {key,burn,throttle} from './kestrel.js?v=12';
+import {key,burn,throttle} from './kestrel.js?v=13';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=x=>{x=cl(x);return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
 // where to stand and which way to look
 const SPOTS=[[V(1750,190,620),1.13],[V(1500,230,-1500),2.05],[V(420,330,1500),.10],[V(1900,260,-300),1.55]],SPACE=null;
